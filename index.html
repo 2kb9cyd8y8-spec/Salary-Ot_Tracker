@@ -23,6 +23,7 @@
       --accent-text: #FFFFFF;
       --success: #10B981;
       --danger: #EF4444;
+      --warn: #F59E0B;
       --shadow: #18181B;
     }
 
@@ -37,6 +38,7 @@
       --accent-text: #0F172A;
       --success: #34D399;
       --danger: #F87171;
+      --warn: #FBBF24;
       --shadow: #020617;
     }
 
@@ -51,6 +53,7 @@
       --accent-text: #FFFFFF;
       --success: #15803D;
       --danger: #DC2626;
+      --warn: #D97706;
       --shadow: #1B3022;
     }
 
@@ -65,6 +68,7 @@
       --accent-text: #FFFFFF;
       --success: #059669;
       --danger: #DC2626;
+      --warn: #D97706;
       --shadow: #2C1A12;
     }
 
@@ -81,7 +85,7 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: calc(env(safe-area-inset-top, 20px) + 16px) 18px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      padding: calc(env(safe-area-inset-top, 20px) + 16px) 18px calc(env(safe-area-inset-bottom, 20px) + 28px);
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
@@ -90,7 +94,6 @@
       margin: 0 auto;
     }
 
-    /* Bevel Card & Button Style (Not too round, not too sharp) */
     .bevel-box {
       background: var(--surface);
       border: 2.5px solid var(--border);
@@ -251,6 +254,7 @@
       border-radius: 4px;
       background: var(--accent);
       border: 2px solid var(--border);
+      flex-shrink: 0;
     }
 
     .stat-title {
@@ -260,8 +264,9 @@
     }
 
     .stat-value {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
+      text-align: right;
     }
 
     .quick-actions {
@@ -275,7 +280,7 @@
       font-size: 14px;
     }
 
-    /* ================= MENU SCREEN (LIKE SKETCH) ================= */
+    /* ================= MENU SCREEN ================= */
     .view-header {
       display: flex;
       align-items: center;
@@ -284,8 +289,10 @@
     }
 
     .view-header h2 {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .close-btn {
@@ -297,27 +304,33 @@
     .menu-stack {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .menu-card {
       width: 100%;
-      padding: 26px 22px;
+      padding: 20px 20px;
       text-align: left;
       justify-content: space-between;
-      font-size: 20px;
       border-radius: 14px;
+    }
+
+    .menu-card .m-title {
+      font-size: 19px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .menu-card span.sub {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text-muted);
       margin-top: 4px;
     }
 
-    /* ================= FORMS & LISTS ================= */
+    /* ================= FORMS & INPUTS (iOS SAFE) ================= */
     .form-card {
       padding: 18px;
       margin-bottom: 18px;
@@ -325,11 +338,12 @@
 
     .form-group {
       margin-bottom: 14px;
+      min-width: 0;
     }
 
     .form-group label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       margin-bottom: 6px;
       color: var(--text-muted);
@@ -337,19 +351,30 @@
 
     .form-input, .form-select {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 15px;
+      max-width: 100%;
+      min-width: 0;
+      height: 46px;
+      padding: 10px 12px;
+      font-size: 14.5px;
       font-weight: 600;
       background: var(--bg);
       color: var(--text);
       border: 2.5px solid var(--border);
       border-radius: 10px;
       outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+    }
+
+    .form-input:disabled {
+      opacity: 0.65;
+      background: var(--surface-alt);
     }
 
     .form-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
     }
 
@@ -359,6 +384,40 @@
       font-size: 15px;
     }
 
+    /* ================= SEGMENTED TOGGLE (AUTO / MANUAL) ================= */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      padding: 10px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* ================= TAGGING BADGES ================= */
+    .tag-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ================= RECORDS ================= */
     .record-list {
       display: flex;
       flex-direction: column;
@@ -370,6 +429,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
     .record-info h4 {
@@ -388,6 +448,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .record-amt {
@@ -401,7 +462,73 @@
       border-radius: 8px;
     }
 
-    /* Theme Grid */
+    /* ================= CALENDAR ================= */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month {
+      font-size: 16px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-day-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .cal-cell.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-cell.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    /* ================= MISC ================= */
     .theme-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -416,11 +543,21 @@
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 26px 16px;
       color: var(--text-muted);
       font-weight: 600;
       font-size: 14px;
     }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 0;
+      border-bottom: 1.5px dashed var(--surface-alt);
+    }
+    .summary-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
@@ -440,23 +577,23 @@
       </div>
 
       <!-- Main Big Box -->
-      <div class="bevel-box hero-card">
+      <div class="bevel-box hero-card" onclick="openView('view-salary')" style="cursor:pointer;">
         <div class="hero-label" id="lbl-net-salary">Estimated Net Salary</div>
         <div class="hero-amount" id="dash-net">RM 0.00</div>
         <div class="hero-sub">
           <span id="dash-basic-sub">Basic: RM 0</span>
-          <span id="dash-deduct-sub">EPF/SOCSO/EIS: -RM 0</span>
+          <span id="dash-deduct-sub">Deduct: -RM 0</span>
         </div>
       </div>
 
-      <!-- 4 Summary Items (Matching Sketch) -->
+      <!-- 4 Summary Items -->
       <div class="stats-list">
-        <div class="bevel-box stat-item">
+        <div class="bevel-box stat-item" onclick="openView('view-ot')" style="cursor:pointer;">
           <div class="stat-left">
             <div class="stat-dot" style="background: var(--success);"></div>
             <span class="stat-title" id="lbl-total-ot">Total OT</span>
           </div>
-          <span class="stat-value" id="dash-ot">0.0 hrs (RM 0.00)</span>
+          <span class="stat-value" id="dash-ot">0.0h (RM 0.00)</span>
         </div>
 
         <div class="bevel-box stat-item">
@@ -467,7 +604,7 @@
           <span class="stat-value" id="dash-balance">RM 0.00</span>
         </div>
 
-        <div class="bevel-box stat-item">
+        <div class="bevel-box stat-item" onclick="openView('view-expense')" style="cursor:pointer;">
           <div class="stat-left">
             <div class="stat-dot" style="background: var(--danger);"></div>
             <span class="stat-title" id="lbl-total-exp">Total Expense</span>
@@ -475,7 +612,7 @@
           <span class="stat-value" id="dash-expense">RM 0.00</span>
         </div>
 
-        <div class="bevel-box stat-item">
+        <div class="bevel-box stat-item" onclick="openView('view-calendar')" style="cursor:pointer;">
           <div class="stat-left">
             <div class="stat-dot" style="background: var(--text-muted);"></div>
             <span class="stat-title" id="lbl-datetime">Date & Time</span>
@@ -494,14 +631,14 @@
     <!-- ================= VIEW 2: MENU ================= -->
     <div id="view-menu" class="view">
       <div class="view-header">
-        <h2 id="lbl-menu-title">Menu</h2>
+        <h2 id="lbl-menu-title">MENU</h2>
         <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
       </div>
 
       <div class="menu-stack">
         <button class="bevel-btn menu-card" onclick="openView('view-ot')">
           <div>
-            <div id="menu-ot-title">OT Record</div>
+            <div class="m-title" id="menu-ot-title">OT RECORD</div>
             <span class="sub" id="menu-ot-sub">Log hours & track overtime pay</span>
           </div>
           <span>→</span>
@@ -509,16 +646,32 @@
 
         <button class="bevel-btn menu-card" onclick="openView('view-expense')">
           <div>
-            <div id="menu-exp-title">Expense</div>
-            <span class="sub" id="menu-exp-sub">Commitments & daily spending</span>
+            <div class="m-title" id="menu-exp-title">EXPENSE</div>
+            <span class="sub" id="menu-exp-sub">Commitments, tags & daily spending</span>
+          </div>
+          <span>→</span>
+        </button>
+
+        <button class="bevel-btn menu-card" onclick="openView('view-salary')">
+          <div>
+            <div class="m-title" id="menu-sal-title">SALARY</div>
+            <span class="sub" id="menu-sal-sub">Basic, Auto/Manual EPF, Allowance & Deductions</span>
+          </div>
+          <span>→</span>
+        </button>
+
+        <button class="bevel-btn menu-card" onclick="openView('view-calendar')">
+          <div>
+            <div class="m-title" id="menu-cal-title">CALENDAR</div>
+            <span class="sub" id="menu-cal-sub">View daily OT & expense history</span>
           </div>
           <span>→</span>
         </button>
 
         <button class="bevel-btn menu-card" onclick="openView('view-setting')">
           <div>
-            <div id="menu-set-title">Setting</div>
-            <span class="sub" id="menu-set-sub">Salary, Theme, Language & Backup</span>
+            <div class="m-title" id="menu-set-title">SETTING</div>
+            <span class="sub" id="menu-set-sub">Profile, Theme, Language & Backup</span>
           </div>
           <span>→</span>
         </button>
@@ -528,7 +681,7 @@
     <!-- ================= VIEW 3: OT RECORD ================= -->
     <div id="view-ot" class="view">
       <div class="view-header">
-        <h2 id="title-ot">OT Record</h2>
+        <h2 id="title-ot">OT RECORD</h2>
         <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
       </div>
 
@@ -543,19 +696,13 @@
             <input type="number" step="0.5" id="ot-hours" class="form-input" placeholder="e.g. 2.5" />
           </div>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label id="lbl-ot-rate">Rate Multiplier</label>
-            <select id="ot-rate" class="form-select">
-              <option value="1.5">1.5x (Normal Day)</option>
-              <option value="2.0">2.0x (Rest Day)</option>
-              <option value="3.0">3.0x (Public Holiday)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label id="lbl-ot-note">Note (Optional)</label>
-            <input type="text" id="ot-note" class="form-input" placeholder="Shift / Task" />
-          </div>
+        <div class="form-group">
+          <label id="lbl-ot-rate">Rate Multiplier</label>
+          <select id="ot-rate" class="form-select">
+            <option value="1.5" id="opt-rate-1">1.5x (Normal Day)</option>
+            <option value="2.0" id="opt-rate-2">2.0x (Rest Day)</option>
+            <option value="3.0" id="opt-rate-3">3.0x (Public Holiday)</option>
+          </select>
         </div>
         <button class="bevel-btn primary full-btn" onclick="addOT()" id="btn-save-ot">Add OT Record</button>
       </div>
@@ -566,14 +713,25 @@
     <!-- ================= VIEW 4: EXPENSE ================= -->
     <div id="view-expense" class="view">
       <div class="view-header">
-        <h2 id="title-exp">Expense</h2>
+        <h2 id="title-exp">EXPENSE</h2>
         <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
       </div>
 
       <div class="bevel-box form-card">
         <div class="form-group">
           <label id="lbl-exp-name">Item / Commitment</label>
-          <input type="text" id="exp-name" class="form-input" placeholder="e.g. Motor, Bil Api, Makan" />
+          <input type="text" id="exp-name" class="form-input" placeholder="e.g. Bike, Electricity, Food" />
+        </div>
+        <div class="form-group">
+          <label id="lbl-exp-tag">Category / Tag</label>
+          <select id="exp-tag" class="form-select">
+            <option value="Commitment">Commitment</option>
+            <option value="Food">Food & Drink</option>
+            <option value="Transport">Transport / Fuel</option>
+            <option value="Bills">Bills & Utilities</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Others">Others</option>
+          </select>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -591,40 +749,101 @@
       <div id="exp-list" class="record-list"></div>
     </div>
 
-    <!-- ================= VIEW 5: SETTING ================= -->
-    <div id="view-setting" class="view">
+    <!-- ================= VIEW 5: SALARY ================= -->
+    <div id="view-salary" class="view">
       <div class="view-header">
-        <h2 id="title-set">Setting</h2>
+        <h2 id="title-sal">SALARY</h2>
         <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
       </div>
 
-      <!-- Profile & Salary -->
+      <!-- Breakdown Summary -->
+      <div class="bevel-box form-card">
+        <div class="summary-row"><span id="sum-lbl-basic">Basic Salary</span><span id="sum-basic">RM 0.00</span></div>
+        <div class="summary-row"><span id="sum-lbl-allow">Other Allowance</span><span id="sum-allow" style="color:var(--success);">+RM 0.00</span></div>
+        <div class="summary-row"><span id="sum-lbl-ot">Total OT Pay</span><span id="sum-ot" style="color:var(--success);">+RM 0.00</span></div>
+        <div class="summary-row"><span id="sum-lbl-stat">EPF + SOCSO + EIS</span><span id="sum-stat" style="color:var(--danger);">-RM 0.00</span></div>
+        <div class="summary-row"><span id="sum-lbl-oded">Other Deductions</span><span id="sum-oded" style="color:var(--danger);">-RM 0.00</span></div>
+        <div class="summary-row" style="font-size:16px;padding-top:10px;"><span id="sum-lbl-net">NET SALARY</span><span id="sum-net">RM 0.00</span></div>
+      </div>
+
+      <div class="bevel-box form-card">
+        <div class="form-group">
+          <label id="lbl-sal-basic">Basic Salary (RM)</label>
+          <input type="number" step="0.01" id="sal-basic" class="form-input" oninput="handleAutoCalcPreview()" />
+        </div>
+
+        <label style="font-size:12.5px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:6px;" id="lbl-sal-mode">EPF / SOCSO / EIS Mode</label>
+        <div class="mode-toggle">
+          <button class="bevel-btn mode-btn" id="btn-mode-auto" onclick="setDeductionMode('auto')">AUTO</button>
+          <button class="bevel-btn mode-btn" id="btn-mode-manual" onclick="setDeductionMode('manual')">MANUAL</button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl-sal-epf">EPF / KWSP (RM)</label>
+            <input type="number" step="0.01" id="sal-epf" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>SOCSO (RM)</label>
+            <input type="number" step="0.05" id="sal-socso" class="form-input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>EIS (RM)</label>
+          <input type="number" step="0.05" id="sal-eis" class="form-input" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl-sal-allow">Other Allowance (RM)</label>
+            <input type="number" step="0.01" id="sal-allow" class="form-input" placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-sal-oded">Other Deductions (RM)</label>
+            <input type="number" step="0.01" id="sal-oded" class="form-input" placeholder="0.00" />
+          </div>
+        </div>
+
+        <button class="bevel-btn primary full-btn" onclick="saveSalary()" id="btn-save-sal">Save Salary</button>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 6: CALENDAR ================= -->
+    <div id="view-calendar" class="view">
+      <div class="view-header">
+        <h2 id="title-cal">CALENDAR</h2>
+        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
+      </div>
+
+      <div class="bevel-box form-card">
+        <div class="cal-nav">
+          <button class="bevel-btn" style="padding:6px 12px;" onclick="changeMonth(-1)">◀</button>
+          <div class="cal-month" id="cal-month-label">NOV 2026</div>
+          <button class="bevel-btn" style="padding:6px 12px;" onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <div class="bevel-box form-card" id="cal-day-detail">
+        <div style="font-size:14px;font-weight:800;margin-bottom:8px;" id="cal-selected-date">Select a date</div>
+        <div id="cal-day-records" style="font-size:13px;color:var(--text-muted);font-weight:600;">Tap any date to view OT & Expenses.</div>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 7: SETTING ================= -->
+    <div id="view-setting" class="view">
+      <div class="view-header">
+        <h2 id="title-set">SETTING</h2>
+        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
+      </div>
+
+      <!-- Profile -->
       <div class="bevel-box form-card">
         <div class="form-group">
           <label id="lbl-set-name">Display Name</label>
           <input type="text" id="set-name" class="form-input" />
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label id="lbl-set-basic">Basic Salary (RM)</label>
-            <input type="number" id="set-basic" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label id="lbl-set-epf">EPF / KWSP (%)</label>
-            <input type="number" id="set-epf" class="form-input" />
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>SOCSO (RM)</label>
-            <input type="number" step="0.05" id="set-socso" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>EIS (RM)</label>
-            <input type="number" step="0.05" id="set-eis" class="form-input" />
-          </div>
-        </div>
-        <button class="bevel-btn primary full-btn" onclick="saveSettings()" id="btn-save-set">Save Settings</button>
+        <button class="bevel-btn primary full-btn" onclick="saveProfile()" id="btn-save-set">Save Profile</button>
       </div>
 
       <!-- Theme & Language -->
@@ -646,14 +865,15 @@
         </div>
       </div>
 
-      <!-- Backup & Restore -->
+      <!-- Backup & Reset -->
       <div class="bevel-box form-card">
-        <label style="font-size:13px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:10px;" id="lbl-backup">Data Backup & Restore</label>
-        <div class="form-row">
+        <label style="font-size:13px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:10px;" id="lbl-backup">Data Backup & Reset</label>
+        <div class="form-row" style="margin-bottom:12px;">
           <button class="bevel-btn" style="padding:12px;font-size:13px;" onclick="exportData()">Export JSON</button>
           <button class="bevel-btn" style="padding:12px;font-size:13px;" onclick="document.getElementById('import-file').click()">Import JSON</button>
           <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)" />
         </div>
+        <button class="bevel-btn danger full-btn" onclick="resetMonth()" id="btn-reset-month">Reset Monthly OT & Expenses</button>
       </div>
     </div>
 
@@ -664,16 +884,21 @@
     const defaultData = {
       name: "Zad",
       basic: 2500,
-      epfRate: 11,
+      deductMode: "auto",
+      epfAmt: 275,
       socso: 12.25,
       eis: 4.90,
+      allowance: 0,
+      otherDeduct: 0,
       theme: "light",
       lang: "en",
       otRecords: [],
       expenses: []
     };
 
-    let state = JSON.parse(localStorage.getItem("zad_ot_app_v2")) || defaultData;
+    let state = { ...defaultData, ...(JSON.parse(localStorage.getItem("zad_ot_app_v3")) || {}) };
+    let calDate = new Date();
+    let selectedCalDate = new Date().toISOString().slice(0, 10);
 
     // ================= TRANSLATIONS =================
     const i18n = {
@@ -686,18 +911,41 @@
         dateTime: "Date & Time",
         quickOt: "+ Log OT",
         quickExp: "+ Expense",
-        menuTitle: "Menu",
-        otTitle: "OT Record",
+        menuTitle: "MENU",
+        otTitle: "OT RECORD",
         otSub: "Log hours & track overtime pay",
-        expTitle: "Expense",
-        expSub: "Commitments & daily spending",
-        setTitle: "Setting",
-        setSub: "Salary, Theme, Language & Backup",
+        expTitle: "EXPENSE",
+        expSub: "Commitments, tags & daily spending",
+        salTitle: "SALARY",
+        salSub: "Basic, Auto/Manual EPF, Allowance & Deductions",
+        calTitle: "CALENDAR",
+        calSub: "View daily OT & expense history",
+        setTitle: "SETTING",
+        setSub: "Profile, Theme, Language & Backup",
+        lblOtDate: "Date",
+        lblOtHours: "Hours",
+        lblOtRate: "Rate Multiplier",
+        optR1: "1.5x (Normal Day)",
+        optR2: "2.0x (Rest Day)",
+        optR3: "3.0x (Public Holiday)",
         saveOt: "Add OT Record",
+        lblExpName: "Item / Commitment",
+        phExpName: "e.g. Bike, Electricity, Food",
+        lblExpTag: "Category / Tag",
+        lblExpAmt: "Amount (RM)",
+        lblExpDate: "Date",
         saveExp: "Add Expense",
-        saveSet: "Save Settings",
+        saveSal: "Save Salary",
+        saveSet: "Save Profile",
+        resetMonth: "Reset Monthly OT & Expenses",
         emptyOt: "No OT records yet.",
-        emptyExp: "No expenses recorded yet."
+        emptyExp: "No expenses recorded yet.",
+        sumBasic: "Basic Salary",
+        sumAllow: "Other Allowance",
+        sumOt: "Total OT Pay",
+        sumStat: "EPF + SOCSO + EIS",
+        sumOded: "Other Deductions",
+        sumNet: "NET SALARY"
       },
       ms: {
         welcome: "Selamat Datang,",
@@ -708,58 +956,102 @@
         dateTime: "Tarikh & Masa",
         quickOt: "+ Rekod OT",
         quickExp: "+ Belanja",
-        menuTitle: "Menu",
-        otTitle: "Rekod OT",
+        menuTitle: "MENU",
+        otTitle: "REKOD OT",
         otSub: "Catat jam & kira bayaran OT",
-        expTitle: "Perbelanjaan",
-        expSub: "Komitmen & belanja harian",
-        setTitle: "Tetapan",
-        setSub: "Gaji, Tema, Bahasa & Backup",
+        expTitle: "PERBELANJAAN",
+        expSub: "Komitmen, kategori & belanja harian",
+        salTitle: "GAJI",
+        salSub: "Gaji Pokok, Auto/Manual KWSP, Elaun & Potongan",
+        calTitle: "KALENDAR",
+        calSub: "Lihat sejarah OT & belanja harian",
+        setTitle: "TETAPAN",
+        setSub: "Profil, Tema, Bahasa & Backup",
+        lblOtDate: "Tarikh",
+        lblOtHours: "Jumlah Jam",
+        lblOtRate: "Kadar OT",
+        optR1: "1.5x (Hari Biasa)",
+        optR2: "2.0x (Hari Rehat)",
+        optR3: "3.0x (Cuti Umum)",
         saveOt: "Simpan Rekod OT",
+        lblExpName: "Perkara / Komitmen",
+        phExpName: "cth. Motor, Bil Api, Makan",
+        lblExpTag: "Kategori / Tag",
+        lblExpAmt: "Jumlah (RM)",
+        lblExpDate: "Tarikh",
         saveExp: "Simpan Belanja",
-        saveSet: "Simpan Tetapan",
+        saveSal: "Simpan Gaji",
+        saveSet: "Simpan Profil",
+        resetMonth: "Reset Rekod OT & Belanja Bulanan",
         emptyOt: "Belum ada rekod OT lagi.",
-        emptyExp: "Belum ada rekod belanja lagi."
+        emptyExp: "Belum ada rekod belanja lagi.",
+        sumBasic: "Gaji Pokok",
+        sumAllow: "Elaun Tambahan",
+        sumOt: "Jumlah Bayaran OT",
+        sumStat: "KWSP + PERKESO + EIS",
+        sumOded: "Potongan Lain",
+        sumNet: "GAJI BERSIH"
       }
     };
 
     function saveState() {
-      localStorage.setItem("zad_ot_app_v2", JSON.stringify(state));
+      localStorage.setItem("zad_ot_app_v3", JSON.stringify(state));
       renderAll();
     }
 
     function openView(viewId) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.getElementById(viewId).classList.add("active");
+      if (viewId === "view-calendar") renderCalendar();
       window.scrollTo(0, 0);
     }
 
-    // ================= CALCULATIONS =================
+    // ================= AUTO CALCULATION (MALAYSIA) =================
+    function calcStatutoryAuto(basic) {
+      const b = Number(basic) || 0;
+      const epf = Math.ceil(b * 0.11); // Standard 11%
+      const capped = Math.min(b, 6000); // SOCSO/EIS wage ceiling RM6000
+      const socso = Number((capped * 0.005).toFixed(2));
+      const eis = Number((capped * 0.002).toFixed(2));
+      return { epf, socso, eis };
+    }
+
     function getHourlyRate() {
-      // Standard Malaysia Employment Act: Basic / 26 days / 8 hours
       return (Number(state.basic) || 0) / 26 / 8;
     }
 
     function calculateTotals() {
       const basic = Number(state.basic) || 0;
+      const allowance = Number(state.allowance) || 0;
+      const otherDeduct = Number(state.otherDeduct) || 0;
       const hourly = getHourlyRate();
+
       let totalOtHours = 0;
       let totalOtPay = 0;
-
       state.otRecords.forEach(r => {
         totalOtHours += Number(r.hours);
         totalOtPay += Number(r.hours) * hourly * Number(r.rate);
       });
 
-      const epf = basic * ((Number(state.epfRate) || 0) / 100);
-      const totalDeduct = epf + (Number(state.socso) || 0) + (Number(state.eis) || 0);
-      const netSalary = basic + totalOtPay - totalDeduct;
+      let epf, socso, eis;
+      if (state.deductMode === "auto") {
+        const auto = calcStatutoryAuto(basic);
+        epf = auto.epf; socso = auto.socso; eis = auto.eis;
+      } else {
+        epf = Number(state.epfAmt) || 0;
+        socso = Number(state.socso) || 0;
+        eis = Number(state.eis) || 0;
+      }
+
+      const statDeduct = epf + socso + eis;
+      const totalDeduct = statDeduct + otherDeduct;
+      const netSalary = basic + allowance + totalOtPay - totalDeduct;
 
       let totalExpense = 0;
       state.expenses.forEach(e => totalExpense += Number(e.amount));
 
       const balance = netSalary - totalExpense;
-      return { basic, totalOtHours, totalOtPay, totalDeduct, netSalary, totalExpense, balance };
+      return { basic, allowance, totalOtHours, totalOtPay, epf, socso, eis, statDeduct, otherDeduct, totalDeduct, netSalary, totalExpense, balance };
     }
 
     // ================= RENDER =================
@@ -767,7 +1059,7 @@
       document.documentElement.setAttribute("data-theme", state.theme || "light");
       const t = i18n[state.lang || "en"];
 
-      // Texts
+      // Texts & Placeholders
       document.getElementById("lbl-welcome").textContent = t.welcome;
       document.getElementById("lbl-net-salary").textContent = t.netSalary;
       document.getElementById("lbl-total-ot").textContent = t.totalOt;
@@ -776,26 +1068,58 @@
       document.getElementById("lbl-datetime").textContent = t.dateTime;
       document.getElementById("btn-quick-ot").textContent = t.quickOt;
       document.getElementById("btn-quick-exp").textContent = t.quickExp;
+
       document.getElementById("lbl-menu-title").textContent = t.menuTitle;
       document.getElementById("menu-ot-title").textContent = t.otTitle;
       document.getElementById("menu-ot-sub").textContent = t.otSub;
       document.getElementById("menu-exp-title").textContent = t.expTitle;
       document.getElementById("menu-exp-sub").textContent = t.expSub;
+      document.getElementById("menu-sal-title").textContent = t.salTitle;
+      document.getElementById("menu-sal-sub").textContent = t.salSub;
+      document.getElementById("menu-cal-title").textContent = t.calTitle;
+      document.getElementById("menu-cal-sub").textContent = t.calSub;
       document.getElementById("menu-set-title").textContent = t.setTitle;
       document.getElementById("menu-set-sub").textContent = t.setSub;
+
       document.getElementById("title-ot").textContent = t.otTitle;
       document.getElementById("title-exp").textContent = t.expTitle;
+      document.getElementById("title-sal").textContent = t.salTitle;
+      document.getElementById("title-cal").textContent = t.calTitle;
       document.getElementById("title-set").textContent = t.setTitle;
+
+      document.getElementById("lbl-ot-date").textContent = t.lblOtDate;
+      document.getElementById("lbl-ot-hours").textContent = t.lblOtHours;
+      document.getElementById("lbl-ot-rate").textContent = t.lblOtRate;
+      document.getElementById("opt-rate-1").textContent = t.optR1;
+      document.getElementById("opt-rate-2").textContent = t.optR2;
+      document.getElementById("opt-rate-3").textContent = t.optR3;
       document.getElementById("btn-save-ot").textContent = t.saveOt;
+
+      document.getElementById("lbl-exp-name").textContent = t.lblExpName;
+      document.getElementById("exp-name").placeholder = t.phExpName;
+      document.getElementById("lbl-exp-tag").textContent = t.lblExpTag;
+      document.getElementById("lbl-exp-amt").textContent = t.lblExpAmt;
+      document.getElementById("lbl-exp-date").textContent = t.lblExpDate;
       document.getElementById("btn-save-exp").textContent = t.saveExp;
+
+      document.getElementById("btn-save-sal").textContent = t.saveSal;
       document.getElementById("btn-save-set").textContent = t.saveSet;
+      document.getElementById("btn-reset-month").textContent = t.resetMonth;
+
+      document.getElementById("sum-lbl-basic").textContent = t.sumBasic;
+      document.getElementById("sum-lbl-allow").textContent = t.sumAllow;
+      document.getElementById("sum-lbl-ot").textContent = t.sumOt;
+      document.getElementById("sum-lbl-stat").textContent = t.sumStat;
+      document.getElementById("sum-lbl-oded").textContent = t.sumOded;
+      document.getElementById("sum-lbl-net").textContent = t.sumNet;
 
       // Profile
       const name = state.name || "Zad";
       document.getElementById("display-name").textContent = name;
       document.getElementById("avatar-letter").textContent = name.charAt(0).toUpperCase();
+      document.getElementById("set-name").value = name;
 
-      // Dashboard Numbers
+      // Numbers
       const c = calculateTotals();
       document.getElementById("dash-net").textContent = `RM ${c.netSalary.toFixed(2)}`;
       document.getElementById("dash-basic-sub").textContent = `Basic: RM ${c.basic.toFixed(0)}`;
@@ -804,12 +1128,27 @@
       document.getElementById("dash-balance").textContent = `RM ${c.balance.toFixed(2)}`;
       document.getElementById("dash-expense").textContent = `RM ${c.totalExpense.toFixed(2)}`;
 
-      // Settings Inputs
-      document.getElementById("set-name").value = state.name;
-      document.getElementById("set-basic").value = state.basic;
-      document.getElementById("set-epf").value = state.epfRate;
-      document.getElementById("set-socso").value = state.socso;
-      document.getElementById("set-eis").value = state.eis;
+      // Salary View Breakdown & Inputs
+      document.getElementById("sum-basic").textContent = `RM ${c.basic.toFixed(2)}`;
+      document.getElementById("sum-allow").textContent = `+RM ${c.allowance.toFixed(2)}`;
+      document.getElementById("sum-ot").textContent = `+RM ${c.totalOtPay.toFixed(2)}`;
+      document.getElementById("sum-stat").textContent = `-RM ${c.statDeduct.toFixed(2)}`;
+      document.getElementById("sum-oded").textContent = `-RM ${c.otherDeduct.toFixed(2)}`;
+      document.getElementById("sum-net").textContent = `RM ${c.netSalary.toFixed(2)}`;
+
+      document.getElementById("sal-basic").value = state.basic;
+      document.getElementById("sal-epf").value = c.epf;
+      document.getElementById("sal-socso").value = c.socso;
+      document.getElementById("sal-eis").value = c.eis;
+      document.getElementById("sal-allow").value = state.allowance || 0;
+      document.getElementById("sal-oded").value = state.otherDeduct || 0;
+
+      const isAuto = state.deductMode === "auto";
+      document.getElementById("btn-mode-auto").classList.toggle("active", isAuto);
+      document.getElementById("btn-mode-manual").classList.toggle("active", !isAuto);
+      document.getElementById("sal-epf").disabled = isAuto;
+      document.getElementById("sal-socso").disabled = isAuto;
+      document.getElementById("sal-eis").disabled = isAuto;
 
       // OT List
       const otList = document.getElementById("ot-list");
@@ -823,7 +1162,7 @@
             <div class="bevel-box record-item">
               <div class="record-info">
                 <h4>${r.hours} hrs × ${r.rate}x</h4>
-                <p>${r.date}${r.note ? " • " + r.note : ""}</p>
+                <p>${r.date}</p>
               </div>
               <div class="record-right">
                 <span class="record-amt" style="color:var(--success);">+RM ${pay}</span>
@@ -844,6 +1183,7 @@
             <div class="record-info">
               <h4>${e.name}</h4>
               <p>${e.date}</p>
+              <span class="tag-pill">${e.tag || "Others"}</span>
             </div>
             <div class="record-right">
               <span class="record-amt" style="color:var(--danger);">-RM ${Number(e.amount).toFixed(2)}</span>
@@ -859,11 +1199,9 @@
       const date = document.getElementById("ot-date").value;
       const hours = parseFloat(document.getElementById("ot-hours").value);
       const rate = parseFloat(document.getElementById("ot-rate").value);
-      const note = document.getElementById("ot-note").value.trim();
       if (!date || isNaN(hours) || hours <= 0) return alert("Please enter valid date & hours.");
-      state.otRecords.unshift({ date, hours, rate, note });
+      state.otRecords.unshift({ date, hours, rate });
       document.getElementById("ot-hours").value = "";
-      document.getElementById("ot-note").value = "";
       saveState();
     }
 
@@ -874,10 +1212,11 @@
 
     function addExpense() {
       const name = document.getElementById("exp-name").value.trim();
+      const tag = document.getElementById("exp-tag").value;
       const amount = parseFloat(document.getElementById("exp-amt").value);
       const date = document.getElementById("exp-date").value;
       if (!name || isNaN(amount) || amount <= 0) return alert("Please enter valid item & amount.");
-      state.expenses.unshift({ name, amount, date });
+      state.expenses.unshift({ name, tag, amount, date });
       document.getElementById("exp-name").value = "";
       document.getElementById("exp-amt").value = "";
       saveState();
@@ -888,24 +1227,48 @@
       saveState();
     }
 
-    function saveSettings() {
-      state.name = document.getElementById("set-name").value.trim() || "Zad";
-      state.basic = parseFloat(document.getElementById("set-basic").value) || 0;
-      state.epfRate = parseFloat(document.getElementById("set-epf").value) || 0;
-      state.socso = parseFloat(document.getElementById("set-socso").value) || 0;
-      state.eis = parseFloat(document.getElementById("set-eis").value) || 0;
+    function setDeductionMode(mode) {
+      state.deductMode = mode;
+      saveState();
+    }
+
+    function handleAutoCalcPreview() {
+      if (state.deductMode === "auto") {
+        const auto = calcStatutoryAuto(document.getElementById("sal-basic").value);
+        document.getElementById("sal-epf").value = auto.epf;
+        document.getElementById("sal-socso").value = auto.socso;
+        document.getElementById("sal-eis").value = auto.eis;
+      }
+    }
+
+    function saveSalary() {
+      state.basic = parseFloat(document.getElementById("sal-basic").value) || 0;
+      state.allowance = parseFloat(document.getElementById("sal-allow").value) || 0;
+      state.otherDeduct = parseFloat(document.getElementById("sal-oded").value) || 0;
+      if (state.deductMode === "manual") {
+        state.epfAmt = parseFloat(document.getElementById("sal-epf").value) || 0;
+        state.socso = parseFloat(document.getElementById("sal-socso").value) || 0;
+        state.eis = parseFloat(document.getElementById("sal-eis").value) || 0;
+      }
       saveState();
       openView("view-home");
     }
 
-    function setTheme(theme) {
-      state.theme = theme;
+    function saveProfile() {
+      state.name = document.getElementById("set-name").value.trim() || "Zad";
       saveState();
+      openView("view-home");
     }
 
-    function setLang(lang) {
-      state.lang = lang;
-      saveState();
+    function setTheme(theme) { state.theme = theme; saveState(); }
+    function setLang(lang) { state.lang = lang; saveState(); }
+
+    function resetMonth() {
+      if (confirm("Clear all OT & Expense records for a new month?")) {
+        state.otRecords = [];
+        state.expenses = [];
+        saveState();
+      }
     }
 
     function exportData() {
@@ -923,8 +1286,7 @@
       const reader = new FileReader();
       reader.onload = e => {
         try {
-          const imported = JSON.parse(e.target.result);
-          state = { ...defaultData, ...imported };
+          state = { ...defaultData, ...JSON.parse(e.target.result) };
           saveState();
           alert("Data restored!");
         } catch {
@@ -934,7 +1296,74 @@
       reader.readAsText(file);
     }
 
-    // Live Date & Time
+    // ================= CALENDAR LOGIC =================
+    function changeMonth(delta) {
+      calDate.setMonth(calDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      const monthNames = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+      document.getElementById("cal-month-label").textContent = `${monthNames[month]} ${year}`;
+
+      const grid = document.getElementById("cal-grid");
+      const days = ["S","M","T","W","T","F","S"];
+      let html = days.map(d => `<div class="cal-day-name">${d}</div>`).join("");
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        const hasOT = state.otRecords.some(r => r.date === dateStr);
+        const hasExp = state.expenses.some(e => e.date === dateStr);
+        const isSel = dateStr === selectedCalDate ? "selected" : "";
+        html += `
+          <div class="cal-cell ${isSel}" onclick="selectCalDay('${dateStr}')">
+            <span>${d}</span>
+            <div class="cal-dots">
+              ${hasOT ? `<span class="cal-dot" style="background:var(--success);"></span>` : ""}
+              ${hasExp ? `<span class="cal-dot" style="background:var(--danger);"></span>` : ""}
+            </div>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+      showCalDayDetail(selectedCalDate);
+    }
+
+    function selectCalDay(dateStr) {
+      selectedCalDate = dateStr;
+      renderCalendar();
+    }
+
+    function showCalDayDetail(dateStr) {
+      document.getElementById("cal-selected-date").textContent = dateStr;
+      const ots = state.otRecords.filter(r => r.date === dateStr);
+      const exps = state.expenses.filter(e => e.date === dateStr);
+      const hourly = getHourlyRate();
+
+      if (ots.length === 0 && exps.length === 0) {
+        document.getElementById("cal-day-records").innerHTML = "No OT or Expense recorded on this day.";
+        return;
+      }
+
+      let out = "";
+      ots.forEach(r => {
+        const pay = (Number(r.hours) * hourly * Number(r.rate)).toFixed(2);
+        out += `<div style="color:var(--success);margin-bottom:4px;">• OT: ${r.hours}h × ${r.rate}x (+RM ${pay})</div>`;
+      });
+      exps.forEach(e => {
+        out += `<div style="color:var(--danger);margin-bottom:4px;">• [${e.tag || "Others"}] ${e.name} (-RM ${Number(e.amount).toFixed(2)})</div>`;
+      });
+      document.getElementById("cal-day-records").innerHTML = out;
+    }
+
+    // Live Clock
     function updateClock() {
       const now = new Date();
       const str = now.toLocaleDateString("en-MY", { day: "2-digit", month: "short", year: "numeric" }) +
