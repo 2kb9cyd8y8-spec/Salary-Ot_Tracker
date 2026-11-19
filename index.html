@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Zad OT & Salary</title>
+
+  <!-- iPhone PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zad Tracker" />
+
+  <style>
+    /* ================= THEMES ================= */
+    :root, [data-theme="light"] {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-alt: #EAECEF;
+      --text: #18181B;
+      --text-muted: #52525B;
+      --border: #18181B;
+      --accent: #4F46E5;
+      --accent-text: #FFFFFF;
+      --success: #10B981;
+      --danger: #EF4444;
+      --shadow: #18181B;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-alt: #334155;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: #64748B;
+      --accent: #38BDF8;
+      --accent-text: #0F172A;
+      --success: #34D399;
+      --danger: #F87171;
+      --shadow: #020617;
+    }
+
+    [data-theme="matcha"] {
+      --bg: #EEF3EC;
+      --surface: #FAFDF9;
+      --surface-alt: #DCE7D8;
+      --text: #1B3022;
+      --text-muted: #4A6352;
+      --border: #1B3022;
+      --accent: #2E7D32;
+      --accent-text: #FFFFFF;
+      --success: #15803D;
+      --danger: #DC2626;
+      --shadow: #1B3022;
+    }
+
+    [data-theme="sunset"] {
+      --bg: #FDF6EE;
+      --surface: #FFFFFF;
+      --surface-alt: #F5E6D3;
+      --text: #2C1A12;
+      --text-muted: #6E4F40;
+      --border: #2C1A12;
+      --accent: #EA580C;
+      --accent-text: #FFFFFF;
+      --success: #059669;
+      --danger: #DC2626;
+      --shadow: #2C1A12;
+    }
+
+    /* ================= BASE & BEVEL SYSTEM ================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top, 20px) + 16px) 18px calc(env(safe-area-inset-bottom, 20px) + 24px);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app-container {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    /* Bevel Card & Button Style (Not too round, not too sharp) */
+    .bevel-box {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 5px 0 var(--shadow);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.25s ease;
+    }
+
+    .bevel-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 0 var(--shadow);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .bevel-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--shadow);
+    }
+
+    .bevel-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .bevel-btn.danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    /* ================= HEADER ================= */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .profile-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 2.5px solid var(--border);
+      box-shadow: 0 3px 0 var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .welcome-text small {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .welcome-text h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .menu-trigger {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    /* ================= VIEWS ================= */
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= DASHBOARD ================= */
+    .hero-card {
+      padding: 22px 20px;
+      margin-bottom: 18px;
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .hero-label {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-amount {
+      font-size: 36px;
+      font-weight: 900;
+      margin: 6px 0 14px;
+      letter-spacing: -1px;
+    }
+
+    .hero-sub {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 2px solid rgba(255,255,255,0.25);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: var(--accent);
+      border: 2px solid var(--border);
+    }
+
+    .stat-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .quick-actions button {
+      padding: 14px;
+      font-size: 14px;
+    }
+
+    /* ================= MENU SCREEN (LIKE SKETCH) ================= */
+    .view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .view-header h2 {
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .close-btn {
+      width: 42px;
+      height: 42px;
+      font-size: 18px;
+    }
+
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .menu-card {
+      width: 100%;
+      padding: 26px 22px;
+      text-align: left;
+      justify-content: space-between;
+      font-size: 20px;
+      border-radius: 14px;
+    }
+
+    .menu-card span.sub {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ================= FORMS & LISTS ================= */
+    .form-card {
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--text);
+      border: 2.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .full-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+    }
+
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-item {
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .record-info h4 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .record-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .record-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .record-amt {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .del-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Theme Grid */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .theme-btn {
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ================= VIEW 1: DASHBOARD ================= -->
+    <div id="view-home" class="view active">
+      <div class="header">
+        <div class="profile-wrap" onclick="openView('view-setting')" style="cursor:pointer;">
+          <div class="avatar" id="avatar-letter">Z</div>
+          <div class="welcome-text">
+            <small id="lbl-welcome">Welcome,</small>
+            <h1 id="display-name">Zad</h1>
+          </div>
+        </div>
+        <button class="bevel-btn menu-trigger" onclick="openView('view-menu')" aria-label="Menu">•••</button>
+      </div>
+
+      <!-- Main Big Box -->
+      <div class="bevel-box hero-card">
+        <div class="hero-label" id="lbl-net-salary">Estimated Net Salary</div>
+        <div class="hero-amount" id="dash-net">RM 0.00</div>
+        <div class="hero-sub">
+          <span id="dash-basic-sub">Basic: RM 0</span>
+          <span id="dash-deduct-sub">EPF/SOCSO/EIS: -RM 0</span>
+        </div>
+      </div>
+
+      <!-- 4 Summary Items (Matching Sketch) -->
+      <div class="stats-list">
+        <div class="bevel-box stat-item">
+          <div class="stat-left">
+            <div class="stat-dot" style="background: var(--success);"></div>
+            <span class="stat-title" id="lbl-total-ot">Total OT</span>
+          </div>
+          <span class="stat-value" id="dash-ot">0.0 hrs (RM 0.00)</span>
+        </div>
+
+        <div class="bevel-box stat-item">
+          <div class="stat-left">
+            <div class="stat-dot" style="background: var(--accent);"></div>
+            <span class="stat-title" id="lbl-balance">Net Balance</span>
+          </div>
+          <span class="stat-value" id="dash-balance">RM 0.00</span>
+        </div>
+
+        <div class="bevel-box stat-item">
+          <div class="stat-left">
+            <div class="stat-dot" style="background: var(--danger);"></div>
+            <span class="stat-title" id="lbl-total-exp">Total Expense</span>
+          </div>
+          <span class="stat-value" id="dash-expense">RM 0.00</span>
+        </div>
+
+        <div class="bevel-box stat-item">
+          <div class="stat-left">
+            <div class="stat-dot" style="background: var(--text-muted);"></div>
+            <span class="stat-title" id="lbl-datetime">Date & Time</span>
+          </div>
+          <span class="stat-value" id="dash-datetime" style="font-size:13px;">--</span>
+        </div>
+      </div>
+
+      <!-- Quick Buttons -->
+      <div class="quick-actions">
+        <button class="bevel-btn primary" onclick="openView('view-ot')" id="btn-quick-ot">+ Log OT</button>
+        <button class="bevel-btn" onclick="openView('view-expense')" id="btn-quick-exp">+ Expense</button>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 2: MENU ================= -->
+    <div id="view-menu" class="view">
+      <div class="view-header">
+        <h2 id="lbl-menu-title">Menu</h2>
+        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
+      </div>
+
+      <div class="menu-stack">
+        <button class="bevel-btn menu-card" onclick="openView('view-ot')">
+          <div>
+            <div id="menu-ot-title">OT Record</div>
+            <span class="sub" id="menu-ot-sub">Log hours & track overtime pay</span>
+          </div>
+          <span>→</span>
+        </button>
+
+        <button class="bevel-btn menu-card" onclick="openView('view-expense')">
+          <div>
+            <div id="menu-exp-title">Expense</div>
+            <span class="sub" id="menu-exp-sub">Commitments & daily spending</span>
+          </div>
+          <span>→</span>
+        </button>
+
+        <button class="bevel-btn menu-card" onclick="openView('view-setting')">
+          <div>
+            <div id="menu-set-title">Setting</div>
+            <span class="sub" id="menu-set-sub">Salary, Theme, Language & Backup</span>
+          </div>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 3: OT RECORD ================= -->
+    <div id="view-ot" class="view">
+      <div class="view-header">
+        <h2 id="title-ot">OT Record</h2>
+        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
+      </div>
+
+      <div class="bevel-box form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl-ot-date">Date</label>
+            <input type="date" id="ot-date" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-ot-hours">Hours</label>
+            <input type="number" step="0.5" id="ot-hours" class="form-input" placeholder="e.g. 2.5" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl-ot-rate">Rate Multiplier</label>
+            <select id="ot-rate" class="form-select">
+              <option value="1.5">1.5x (Normal Day)</option>
+              <option value="2.0">2.0x (Rest Day)</option>
+              <option value="3.0">3.0x (Public Holiday)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="lbl-ot-note">Note (Optional)</label>
+            <input type="text" id="ot-note" class="form-input" placeholder="Shift / Task" />
+          </div>
+        </div>
+        <button class="bevel-btn primary full-btn" onclick="addOT()" id="btn-save-ot">Add OT Record</button>
+      </div>
+
+      <div id="ot-list" class="record-list"></div>
+    </div>
+
+    <!-- ================= VIEW 4: EXPENSE ================= -->
+    <div id="view-expense" class="view">
+      <div class="view-header">
+        <h2 id="title-exp">Expense</h2>
+        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
+      </div>
+
+      <div class="bevel-box form-card">
+        <div class="form-group">
+          <label id="lbl-exp-name">Item / Commitment</label>
+          <input type="text" id="exp-name" class="form-input" placeholder="e.g. Motor, Bil Api, Makan" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl-exp-amt">Amount (RM)</label>
+            <input type="number" step="0.01" id="exp-amt" class="form-input" placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-exp-date">Date</label>
+            <input type="date" id="exp-date" class="form-input" />
+          </div>
+        </div>
+        <button class="bevel-btn primary full-btn" onclick="addExpense()" id="btn-save-exp">Add Expense</button>
+      </div>
+
+      <div id="exp-list" class="record-list"></div>
+    </div>
+
+    <!-- ================= VIEW 5: SETTING ================= -->
+    <div id="view-setting" class="view">
+      <div class="view-header">
+        <h2 id="title-set">Setting</h2>
+        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
+      </div>
+
+      <!-- Profile & Salary -->
+      <div class="bevel-box form-card">
+        <div class="form-group">
+          <label id="lbl-set-name">Display Name</label>
+          <input type="text" id="set-name" class="form-input" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label id="lbl-set-basic">Basic Salary (RM)</label>
+            <input type="number" id="set-basic" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label id="lbl-set-epf">EPF / KWSP (%)</label>
+            <input type="number" id="set-epf" class="form-input" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>SOCSO (RM)</label>
+            <input type="number" step="0.05" id="set-socso" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label>EIS (RM)</label>
+            <input type="number" step="0.05" id="set-eis" class="form-input" />
+          </div>
+        </div>
+        <button class="bevel-btn primary full-btn" onclick="saveSettings()" id="btn-save-set">Save Settings</button>
+      </div>
+
+      <!-- Theme & Language -->
+      <div class="bevel-box form-card">
+        <label style="font-size:13px;font-weight:700;color:var(--text-muted);" id="lbl-theme">Theme Color</label>
+        <div class="theme-grid">
+          <button class="bevel-btn theme-btn" onclick="setTheme('light')">Clean Light</button>
+          <button class="bevel-btn theme-btn" onclick="setTheme('dark')">Midnight Dark</button>
+          <button class="bevel-btn theme-btn" onclick="setTheme('matcha')">Matcha Sage</button>
+          <button class="bevel-btn theme-btn" onclick="setTheme('sunset')">Sunset Peach</button>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label style="font-size:13px;font-weight:700;color:var(--text-muted);" id="lbl-lang">Language / Bahasa</label>
+          <div class="theme-grid">
+            <button class="bevel-btn theme-btn" onclick="setLang('en')">English</button>
+            <button class="bevel-btn theme-btn" onclick="setLang('ms')">Bahasa Melayu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="bevel-box form-card">
+        <label style="font-size:13px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:10px;" id="lbl-backup">Data Backup & Restore</label>
+        <div class="form-row">
+          <button class="bevel-btn" style="padding:12px;font-size:13px;" onclick="exportData()">Export JSON</button>
+          <button class="bevel-btn" style="padding:12px;font-size:13px;" onclick="document.getElementById('import-file').click()">Import JSON</button>
+          <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)" />
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ================= STATE =================
+    const defaultData = {
+      name: "Zad",
+      basic: 2500,
+      epfRate: 11,
+      socso: 12.25,
+      eis: 4.90,
+      theme: "light",
+      lang: "en",
+      otRecords: [],
+      expenses: []
+    };
+
+    let state = JSON.parse(localStorage.getItem("zad_ot_app_v2")) || defaultData;
+
+    // ================= TRANSLATIONS =================
+    const i18n = {
+      en: {
+        welcome: "Welcome,",
+        netSalary: "Estimated Net Salary",
+        totalOt: "Total OT",
+        balance: "Net Balance",
+        totalExp: "Total Expense",
+        dateTime: "Date & Time",
+        quickOt: "+ Log OT",
+        quickExp: "+ Expense",
+        menuTitle: "Menu",
+        otTitle: "OT Record",
+        otSub: "Log hours & track overtime pay",
+        expTitle: "Expense",
+        expSub: "Commitments & daily spending",
+        setTitle: "Setting",
+        setSub: "Salary, Theme, Language & Backup",
+        saveOt: "Add OT Record",
+        saveExp: "Add Expense",
+        saveSet: "Save Settings",
+        emptyOt: "No OT records yet.",
+        emptyExp: "No expenses recorded yet."
+      },
+      ms: {
+        welcome: "Selamat Datang,",
+        netSalary: "Anggaran Gaji Bersih",
+        totalOt: "Jumlah OT",
+        balance: "Baki Bersih",
+        totalExp: "Jumlah Belanja",
+        dateTime: "Tarikh & Masa",
+        quickOt: "+ Rekod OT",
+        quickExp: "+ Belanja",
+        menuTitle: "Menu",
+        otTitle: "Rekod OT",
+        otSub: "Catat jam & kira bayaran OT",
+        expTitle: "Perbelanjaan",
+        expSub: "Komitmen & belanja harian",
+        setTitle: "Tetapan",
+        setSub: "Gaji, Tema, Bahasa & Backup",
+        saveOt: "Simpan Rekod OT",
+        saveExp: "Simpan Belanja",
+        saveSet: "Simpan Tetapan",
+        emptyOt: "Belum ada rekod OT lagi.",
+        emptyExp: "Belum ada rekod belanja lagi."
+      }
+    };
+
+    function saveState() {
+      localStorage.setItem("zad_ot_app_v2", JSON.stringify(state));
+      renderAll();
+    }
+
+    function openView(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    // ================= CALCULATIONS =================
+    function getHourlyRate() {
+      // Standard Malaysia Employment Act: Basic / 26 days / 8 hours
+      return (Number(state.basic) || 0) / 26 / 8;
+    }
+
+    function calculateTotals() {
+      const basic = Number(state.basic) || 0;
+      const hourly = getHourlyRate();
+      let totalOtHours = 0;
+      let totalOtPay = 0;
+
+      state.otRecords.forEach(r => {
+        totalOtHours += Number(r.hours);
+        totalOtPay += Number(r.hours) * hourly * Number(r.rate);
+      });
+
+      const epf = basic * ((Number(state.epfRate) || 0) / 100);
+      const totalDeduct = epf + (Number(state.socso) || 0) + (Number(state.eis) || 0);
+      const netSalary = basic + totalOtPay - totalDeduct;
+
+      let totalExpense = 0;
+      state.expenses.forEach(e => totalExpense += Number(e.amount));
+
+      const balance = netSalary - totalExpense;
+      return { basic, totalOtHours, totalOtPay, totalDeduct, netSalary, totalExpense, balance };
+    }
+
+    // ================= RENDER =================
+    function renderAll() {
+      document.documentElement.setAttribute("data-theme", state.theme || "light");
+      const t = i18n[state.lang || "en"];
+
+      // Texts
+      document.getElementById("lbl-welcome").textContent = t.welcome;
+      document.getElementById("lbl-net-salary").textContent = t.netSalary;
+      document.getElementById("lbl-total-ot").textContent = t.totalOt;
+      document.getElementById("lbl-balance").textContent = t.balance;
+      document.getElementById("lbl-total-exp").textContent = t.totalExp;
+      document.getElementById("lbl-datetime").textContent = t.dateTime;
+      document.getElementById("btn-quick-ot").textContent = t.quickOt;
+      document.getElementById("btn-quick-exp").textContent = t.quickExp;
+      document.getElementById("lbl-menu-title").textContent = t.menuTitle;
+      document.getElementById("menu-ot-title").textContent = t.otTitle;
+      document.getElementById("menu-ot-sub").textContent = t.otSub;
+      document.getElementById("menu-exp-title").textContent = t.expTitle;
+      document.getElementById("menu-exp-sub").textContent = t.expSub;
+      document.getElementById("menu-set-title").textContent = t.setTitle;
+      document.getElementById("menu-set-sub").textContent = t.setSub;
+      document.getElementById("title-ot").textContent = t.otTitle;
+      document.getElementById("title-exp").textContent = t.expTitle;
+      document.getElementById("title-set").textContent = t.setTitle;
+      document.getElementById("btn-save-ot").textContent = t.saveOt;
+      document.getElementById("btn-save-exp").textContent = t.saveExp;
+      document.getElementById("btn-save-set").textContent = t.saveSet;
+
+      // Profile
+      const name = state.name || "Zad";
+      document.getElementById("display-name").textContent = name;
+      document.getElementById("avatar-letter").textContent = name.charAt(0).toUpperCase();
+
+      // Dashboard Numbers
+      const c = calculateTotals();
+      document.getElementById("dash-net").textContent = `RM ${c.netSalary.toFixed(2)}`;
+      document.getElementById("dash-basic-sub").textContent = `Basic: RM ${c.basic.toFixed(0)}`;
+      document.getElementById("dash-deduct-sub").textContent = `Deduct: -RM ${c.totalDeduct.toFixed(2)}`;
+      document.getElementById("dash-ot").textContent = `${c.totalOtHours.toFixed(1)}h (RM ${c.totalOtPay.toFixed(2)})`;
+      document.getElementById("dash-balance").textContent = `RM ${c.balance.toFixed(2)}`;
+      document.getElementById("dash-expense").textContent = `RM ${c.totalExpense.toFixed(2)}`;
+
+      // Settings Inputs
+      document.getElementById("set-name").value = state.name;
+      document.getElementById("set-basic").value = state.basic;
+      document.getElementById("set-epf").value = state.epfRate;
+      document.getElementById("set-socso").value = state.socso;
+      document.getElementById("set-eis").value = state.eis;
+
+      // OT List
+      const otList = document.getElementById("ot-list");
+      const hourly = getHourlyRate();
+      if (state.otRecords.length === 0) {
+        otList.innerHTML = `<div class="bevel-box empty-state">${t.emptyOt}</div>`;
+      } else {
+        otList.innerHTML = state.otRecords.map((r, i) => {
+          const pay = (Number(r.hours) * hourly * Number(r.rate)).toFixed(2);
+          return `
+            <div class="bevel-box record-item">
+              <div class="record-info">
+                <h4>${r.hours} hrs × ${r.rate}x</h4>
+                <p>${r.date}${r.note ? " • " + r.note : ""}</p>
+              </div>
+              <div class="record-right">
+                <span class="record-amt" style="color:var(--success);">+RM ${pay}</span>
+                <button class="bevel-btn danger del-btn" onclick="deleteOT(${i})">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Expense List
+      const expList = document.getElementById("exp-list");
+      if (state.expenses.length === 0) {
+        expList.innerHTML = `<div class="bevel-box empty-state">${t.emptyExp}</div>`;
+      } else {
+        expList.innerHTML = state.expenses.map((e, i) => `
+          <div class="bevel-box record-item">
+            <div class="record-info">
+              <h4>${e.name}</h4>
+              <p>${e.date}</p>
+            </div>
+            <div class="record-right">
+              <span class="record-amt" style="color:var(--danger);">-RM ${Number(e.amount).toFixed(2)}</span>
+              <button class="bevel-btn danger del-btn" onclick="deleteExpense(${i})">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    // ================= ACTIONS =================
+    function addOT() {
+      const date = document.getElementById("ot-date").value;
+      const hours = parseFloat(document.getElementById("ot-hours").value);
+      const rate = parseFloat(document.getElementById("ot-rate").value);
+      const note = document.getElementById("ot-note").value.trim();
+      if (!date || isNaN(hours) || hours <= 0) return alert("Please enter valid date & hours.");
+      state.otRecords.unshift({ date, hours, rate, note });
+      document.getElementById("ot-hours").value = "";
+      document.getElementById("ot-note").value = "";
+      saveState();
+    }
+
+    function deleteOT(index) {
+      state.otRecords.splice(index, 1);
+      saveState();
+    }
+
+    function addExpense() {
+      const name = document.getElementById("exp-name").value.trim();
+      const amount = parseFloat(document.getElementById("exp-amt").value);
+      const date = document.getElementById("exp-date").value;
+      if (!name || isNaN(amount) || amount <= 0) return alert("Please enter valid item & amount.");
+      state.expenses.unshift({ name, amount, date });
+      document.getElementById("exp-name").value = "";
+      document.getElementById("exp-amt").value = "";
+      saveState();
+    }
+
+    function deleteExpense(index) {
+      state.expenses.splice(index, 1);
+      saveState();
+    }
+
+    function saveSettings() {
+      state.name = document.getElementById("set-name").value.trim() || "Zad";
+      state.basic = parseFloat(document.getElementById("set-basic").value) || 0;
+      state.epfRate = parseFloat(document.getElementById("set-epf").value) || 0;
+      state.socso = parseFloat(document.getElementById("set-socso").value) || 0;
+      state.eis = parseFloat(document.getElementById("set-eis").value) || 0;
+      saveState();
+      openView("view-home");
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      saveState();
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      saveState();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `zad-tracker-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          state = { ...defaultData, ...imported };
+          saveState();
+          alert("Data restored!");
+        } catch {
+          alert("Invalid backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Live Date & Time
+    function updateClock() {
+      const now = new Date();
+      const str = now.toLocaleDateString("en-MY", { day: "2-digit", month: "short", year: "numeric" }) +
+                  " • " +
+                  now.toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("dash-datetime").textContent = str;
+    }
+
+    // Init
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("ot-date").value = today;
+    document.getElementById("exp-date").value = today;
+    updateClock();
+    setInterval(updateClock, 10000);
+    renderAll();
+  </script>
+</body>
+</html>
