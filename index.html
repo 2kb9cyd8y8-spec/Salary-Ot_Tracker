@@ -1,1384 +1,1558 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" class="antialiased">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Zad OT & Salary</title>
-
-  <!-- iPhone PWA Meta Tags -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Zad Tracker" />
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTFlow — Monthly OT & Salary Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    /* ================= THEMES ================= */
-    :root, [data-theme="light"] {
-      --bg: #F4F5F7;
-      --surface: #FFFFFF;
-      --surface-alt: #EAECEF;
-      --text: #18181B;
-      --text-muted: #52525B;
-      --border: #18181B;
-      --accent: #4F46E5;
-      --accent-text: #FFFFFF;
-      --success: #10B981;
-      --danger: #EF4444;
-      --warn: #F59E0B;
-      --shadow: #18181B;
-    }
-
-    [data-theme="dark"] {
-      --bg: #0F172A;
-      --surface: #1E293B;
-      --surface-alt: #334155;
-      --text: #F8FAFC;
-      --text-muted: #94A3B8;
-      --border: #64748B;
-      --accent: #38BDF8;
-      --accent-text: #0F172A;
-      --success: #34D399;
-      --danger: #F87171;
-      --warn: #FBBF24;
-      --shadow: #020617;
-    }
-
-    [data-theme="matcha"] {
-      --bg: #EEF3EC;
-      --surface: #FAFDF9;
-      --surface-alt: #DCE7D8;
-      --text: #1B3022;
-      --text-muted: #4A6352;
-      --border: #1B3022;
-      --accent: #2E7D32;
-      --accent-text: #FFFFFF;
-      --success: #15803D;
-      --danger: #DC2626;
-      --warn: #D97706;
-      --shadow: #1B3022;
-    }
-
-    [data-theme="sunset"] {
-      --bg: #FDF6EE;
-      --surface: #FFFFFF;
-      --surface-alt: #F5E6D3;
-      --text: #2C1A12;
-      --text-muted: #6E4F40;
-      --border: #2C1A12;
-      --accent: #EA580C;
-      --accent-text: #FFFFFF;
-      --success: #059669;
-      --danger: #DC2626;
-      --warn: #D97706;
-      --shadow: #2C1A12;
-    }
-
-    /* ================= BASE & BEVEL SYSTEM ================= */
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: calc(env(safe-area-inset-top, 20px) + 16px) 18px calc(env(safe-area-inset-bottom, 20px) + 28px);
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .app-container {
-      max-width: 460px;
-      margin: 0 auto;
-    }
-
-    .bevel-box {
-      background: var(--surface);
-      border: 2.5px solid var(--border);
-      border-radius: 14px;
-      box-shadow: 0 5px 0 var(--shadow);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.25s ease;
-    }
-
-    .bevel-btn {
-      background: var(--surface);
-      color: var(--text);
-      border: 2.5px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 4px 0 var(--shadow);
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-
-    .bevel-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 var(--shadow);
-    }
-
-    .bevel-btn.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .bevel-btn.danger {
-      background: var(--danger);
-      color: #FFFFFF;
-    }
-
-    /* ================= HEADER ================= */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 22px;
-    }
-
-    .profile-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .avatar {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: 2.5px solid var(--border);
-      box-shadow: 0 3px 0 var(--shadow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .welcome-text small {
-      display: block;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .welcome-text h1 {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .menu-trigger {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      font-size: 20px;
-      letter-spacing: 2px;
-    }
-
-    /* ================= VIEWS ================= */
-    .view {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
-    .view.active {
-      display: block;
-    }
-
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    /* ================= DASHBOARD ================= */
-    .hero-card {
-      padding: 22px 20px;
-      margin-bottom: 18px;
-      background: var(--accent);
-      color: var(--accent-text);
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
     }
-
-    .hero-label {
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0.9;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
     }
-
-    .hero-amount {
-      font-size: 36px;
-      font-weight: 900;
-      margin: 6px 0 14px;
-      letter-spacing: -1px;
+    .skeleton {
+      background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.22) 50%, rgba(148,163,184,0.12) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
     }
-
-    .hero-sub {
-      display: flex;
-      justify-content: space-between;
-      padding-top: 12px;
-      border-top: 2px solid rgba(255,255,255,0.25);
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .stats-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .stat-item {
-      padding: 15px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .stat-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .stat-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 4px;
-      background: var(--accent);
-      border: 2px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .stat-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .stat-value {
-      font-size: 15px;
-      font-weight: 800;
-      text-align: right;
-    }
-
-    .quick-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .quick-actions button {
-      padding: 14px;
-      font-size: 14px;
-    }
-
-    /* ================= MENU SCREEN ================= */
-    .view-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-
-    .view-header h2 {
-      font-size: 22px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .close-btn {
-      width: 42px;
-      height: 42px;
-      font-size: 18px;
-    }
-
-    .menu-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .menu-card {
-      width: 100%;
-      padding: 20px 20px;
-      text-align: left;
-      justify-content: space-between;
-      border-radius: 14px;
-    }
-
-    .menu-card .m-title {
-      font-size: 19px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .menu-card span.sub {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* ================= FORMS & INPUTS (iOS SAFE) ================= */
-    .form-card {
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-      min-width: 0;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text-muted);
-    }
-
-    .form-input, .form-select {
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      height: 46px;
-      padding: 10px 12px;
-      font-size: 14.5px;
-      font-weight: 600;
-      background: var(--bg);
-      color: var(--text);
-      border: 2.5px solid var(--border);
-      border-radius: 10px;
-      outline: none;
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
-      appearance: none;
-      display: block;
+      margin: 0;
     }
-
-    .form-input:disabled {
-      opacity: 0.65;
-      background: var(--surface-alt);
+    input[type=number] {
+      -moz-appearance: textfield;
     }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 10px;
-    }
-
-    .full-btn {
-      width: 100%;
-      padding: 14px;
-      font-size: 15px;
-    }
-
-    /* ================= SEGMENTED TOGGLE (AUTO / MANUAL) ================= */
-    .mode-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .mode-btn {
-      padding: 10px;
-      font-size: 13px;
-      border-radius: 10px;
-    }
-
-    .mode-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    /* ================= TAGGING BADGES ================= */
-    .tag-pill {
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      text-transform: uppercase;
-      margin-top: 4px;
-    }
-
-    /* ================= RECORDS ================= */
-    .record-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .record-item {
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .record-info h4 {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .record-info p {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .record-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .record-amt {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .del-btn {
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
-
-    /* ================= CALENDAR ================= */
-    .cal-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .cal-month {
-      font-size: 16px;
-      font-weight: 900;
-      text-transform: uppercase;
-    }
-
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-
-    .cal-day-name {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-muted);
-      padding-bottom: 6px;
-    }
-
-    .cal-cell {
-      aspect-ratio: 1;
-      border: 2px solid var(--border);
-      border-radius: 9px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .cal-cell.empty {
-      border: none;
-      background: transparent;
-      cursor: default;
-    }
-
-    .cal-cell.selected {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .cal-dots {
-      display: flex;
-      gap: 3px;
-      margin-top: 2px;
-    }
-
-    .cal-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-    }
-
-    /* ================= MISC ================= */
-    .theme-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .theme-btn {
-      padding: 12px;
-      font-size: 13px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 26px 16px;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 6px 0;
-      border-bottom: 1.5px dashed var(--surface-alt);
-    }
-    .summary-row:last-child { border-bottom: none; }
   </style>
 </head>
-<body>
-  <div class="app-container">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-indigo-500/20">
 
-    <!-- ================= VIEW 1: DASHBOARD ================= -->
-    <div id="view-home" class="view active">
-      <div class="header">
-        <div class="profile-wrap" onclick="openView('view-setting')" style="cursor:pointer;">
-          <div class="avatar" id="avatar-letter">Z</div>
-          <div class="welcome-text">
-            <small id="lbl-welcome">Welcome,</small>
-            <h1 id="display-name">Zad</h1>
-          </div>
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="clock-3" class="w-5 h-5"></i>
         </div>
-        <button class="bevel-btn menu-trigger" onclick="openView('view-menu')" aria-label="Menu">•••</button>
-      </div>
-
-      <!-- Main Big Box -->
-      <div class="bevel-box hero-card" onclick="openView('view-salary')" style="cursor:pointer;">
-        <div class="hero-label" id="lbl-net-salary">Estimated Net Salary</div>
-        <div class="hero-amount" id="dash-net">RM 0.00</div>
-        <div class="hero-sub">
-          <span id="dash-basic-sub">Basic: RM 0</span>
-          <span id="dash-deduct-sub">Deduct: -RM 0</span>
+        <div class="truncate">
+          <h1 class="text-base font-bold tracking-tight leading-tight">OTFlow</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight hidden sm:block">Monthly OT &amp; Salary Tracker</p>
         </div>
       </div>
 
-      <!-- 4 Summary Items -->
-      <div class="stats-list">
-        <div class="bevel-box stat-item" onclick="openView('view-ot')" style="cursor:pointer;">
-          <div class="stat-left">
-            <div class="stat-dot" style="background: var(--success);"></div>
-            <span class="stat-title" id="lbl-total-ot">Total OT</span>
-          </div>
-          <span class="stat-value" id="dash-ot">0.0h (RM 0.00)</span>
-        </div>
-
-        <div class="bevel-box stat-item">
-          <div class="stat-left">
-            <div class="stat-dot" style="background: var(--accent);"></div>
-            <span class="stat-title" id="lbl-balance">Net Balance</span>
-          </div>
-          <span class="stat-value" id="dash-balance">RM 0.00</span>
-        </div>
-
-        <div class="bevel-box stat-item" onclick="openView('view-expense')" style="cursor:pointer;">
-          <div class="stat-left">
-            <div class="stat-dot" style="background: var(--danger);"></div>
-            <span class="stat-title" id="lbl-total-exp">Total Expense</span>
-          </div>
-          <span class="stat-value" id="dash-expense">RM 0.00</span>
-        </div>
-
-        <div class="bevel-box stat-item" onclick="openView('view-calendar')" style="cursor:pointer;">
-          <div class="stat-left">
-            <div class="stat-dot" style="background: var(--text-muted);"></div>
-            <span class="stat-title" id="lbl-datetime">Date & Time</span>
-          </div>
-          <span class="stat-value" id="dash-datetime" style="font-size:13px;">--</span>
-        </div>
-      </div>
-
-      <!-- Quick Buttons -->
-      <div class="quick-actions">
-        <button class="bevel-btn primary" onclick="openView('view-ot')" id="btn-quick-ot">+ Log OT</button>
-        <button class="bevel-btn" onclick="openView('view-expense')" id="btn-quick-exp">+ Expense</button>
-      </div>
-    </div>
-
-    <!-- ================= VIEW 2: MENU ================= -->
-    <div id="view-menu" class="view">
-      <div class="view-header">
-        <h2 id="lbl-menu-title">MENU</h2>
-        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
-      </div>
-
-      <div class="menu-stack">
-        <button class="bevel-btn menu-card" onclick="openView('view-ot')">
-          <div>
-            <div class="m-title" id="menu-ot-title">OT RECORD</div>
-            <span class="sub" id="menu-ot-sub">Log hours & track overtime pay</span>
-          </div>
-          <span>→</span>
+      <!-- Month Switcher -->
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800/90 rounded-xl p-1 border border-slate-200/60 dark:border-slate-700/60">
+        <button id="btnPrevMonth" type="button" aria-label="Previous month" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
-
-        <button class="bevel-btn menu-card" onclick="openView('view-expense')">
-          <div>
-            <div class="m-title" id="menu-exp-title">EXPENSE</div>
-            <span class="sub" id="menu-exp-sub">Commitments, tags & daily spending</span>
-          </div>
-          <span>→</span>
+        <span id="currentMonthLabel" class="px-2.5 sm:px-3.5 text-xs sm:text-sm font-semibold min-w-[110px] sm:min-w-[132px] text-center select-none">December 2026</span>
+        <button id="btnNextMonth" type="button" aria-label="Next month" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
+      </div>
 
-        <button class="bevel-btn menu-card" onclick="openView('view-salary')">
-          <div>
-            <div class="m-title" id="menu-sal-title">SALARY</div>
-            <span class="sub" id="menu-sal-sub">Basic, Auto/Manual EPF, Allowance & Deductions</span>
-          </div>
-          <span>→</span>
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnOpenLogModal" type="button" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-medium px-3 sm:px-3.5 py-2 rounded-xl shadow-sm transition-all">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Log OT</span>
         </button>
-
-        <button class="bevel-btn menu-card" onclick="openView('view-calendar')">
-          <div>
-            <div class="m-title" id="menu-cal-title">CALENDAR</div>
-            <span class="sub" id="menu-cal-sub">View daily OT & expense history</span>
-          </div>
-          <span>→</span>
+        <button id="btnDataModal" type="button" aria-label="Data & Backup" title="Data & Backup" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
         </button>
-
-        <button class="bevel-btn menu-card" onclick="openView('view-setting')">
-          <div>
-            <div class="m-title" id="menu-set-title">SETTING</div>
-            <span class="sub" id="menu-set-sub">Profile, Theme, Language & Backup</span>
-          </div>
-          <span>→</span>
+        <button id="btnThemeToggle" type="button" aria-label="Toggle theme" title="Toggle Dark/Light Theme" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+          <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
+          <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
         </button>
       </div>
     </div>
 
-    <!-- ================= VIEW 3: OT RECORD ================= -->
-    <div id="view-ot" class="view">
-      <div class="view-header">
-        <h2 id="title-ot">OT RECORD</h2>
-        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
-      </div>
+    <!-- Primary Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <nav class="flex items-center gap-1 -mb-px" aria-label="Main navigation">
+        <button data-tab="overview" type="button" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Overview</span>
+        </button>
+        <button data-tab="calendar" type="button" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>Calendar</span>
+        </button>
+        <button data-tab="salary" type="button" class="nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span>Salary</span>
+        </button>
+      </nav>
+    </div>
+  </header>
 
-      <div class="bevel-box form-card">
-        <div class="form-row">
-          <div class="form-group">
-            <label id="lbl-ot-date">Date</label>
-            <input type="date" id="ot-date" class="form-input" />
+  <!-- Main Content Container -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-20">
+
+    <!-- Loading Skeleton -->
+    <div id="loadingOverlay" class="hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="h-28 rounded-2xl skeleton"></div>
+        <div class="h-28 rounded-2xl skeleton"></div>
+        <div class="h-28 rounded-2xl skeleton"></div>
+        <div class="h-28 rounded-2xl skeleton"></div>
+      </div>
+      <div class="h-72 rounded-2xl skeleton"></div>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel space-y-6 animate-fade-in">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Est. Net Salary</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <i data-lucide="banknote" class="w-4 h-4"></i>
+            </span>
           </div>
-          <div class="form-group">
-            <label id="lbl-ot-hours">Hours</label>
-            <input type="number" step="0.5" id="ot-hours" class="form-input" placeholder="e.g. 2.5" />
+          <div id="kpiNetPay" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">RM 0.00</div>
+          <p id="kpiNetSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">After deductions</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total OT Pay</span>
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="kpiOtPay" class="text-xl sm:text-2xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400">RM 0.00</div>
+          <p id="kpiPlannedSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">+ RM 0.00 planned</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">OT Hours Logged</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="kpiOtHours" class="text-xl sm:text-2xl font-bold tracking-tight">0.0h</span>
+            <span class="text-xs text-slate-400">/ 104h cap</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+            <div id="kpiOtBar" class="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
-        <div class="form-group">
-          <label id="lbl-ot-rate">Rate Multiplier</label>
-          <select id="ot-rate" class="form-select">
-            <option value="1.5" id="opt-rate-1">1.5x (Normal Day)</option>
-            <option value="2.0" id="opt-rate-2">2.0x (Rest Day)</option>
-            <option value="3.0" id="opt-rate-3">3.0x (Public Holiday)</option>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Leave &amp; Holidays</span>
+            <span class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+              <i data-lucide="calendar-off" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="kpiLeaveDays" class="text-xl sm:text-2xl font-bold tracking-tight">0 days</div>
+          <p id="kpiLeaveSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 AL · 0 MC · 0 PH</p>
+        </div>
+      </div>
+
+      <!-- Daily OT Chart -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Daily Overtime Hours</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Logged OT hours by multiplier rate</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>1.5× Normal</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>2.0× Rest</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>3.0× Holiday</span>
+          </div>
+        </div>
+        <div class="relative h-64">
+          <canvas id="otChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Monthly Activity Log</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Logged OT, planned shifts, and leave records</p>
+          </div>
+          <button id="btnOverviewQuickAdd" type="button" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Entry
+          </button>
+        </div>
+
+        <div id="activityLogList" class="divide-y divide-slate-100 dark:divide-slate-800/80"></div>
+
+        <!-- Empty State -->
+        <div id="activityEmptyState" class="hidden px-6 py-12 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="calendar-plus" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">No entries for this month</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">Start tracking your daily overtime, plan upcoming OT days, or mark your leave.</p>
+          <button id="btnEmptyAdd" type="button" class="mt-4 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-4 py-2 rounded-xl transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log First Entry
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CALENDAR -->
+    <section id="tab-calendar" class="tab-panel hidden space-y-5 animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">OT &amp; Leave Planner</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tap any date to log OT, plan future OT, or update leave status</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs">
+          <button data-cal-filter="all" type="button" class="cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium bg-indigo-600 text-white transition-colors">All</button>
+          <button data-cal-filter="ot" type="button" class="cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">OT Logged</button>
+          <button data-cal-filter="planned" type="button" class="cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Planned OT</button>
+          <button data-cal-filter="leave" type="button" class="cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Leave / PH</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="grid grid-cols-7 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60">
+          <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Mon</div>
+          <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tue</div>
+          <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Wed</div>
+          <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Thu</div>
+          <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Fri</div>
+          <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Sat</div>
+          <div class="py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider text-rose-500 dark:text-rose-400">Sun</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800/80"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400 px-1">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>OT Logged</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Planned OT</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Annual Leave (AL)</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Medical / Unpaid</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>Public Holiday (PH)</span>
+      </div>
+    </section>
+
+    <!-- TAB 3: SALARY SUMMARY -->
+    <section id="tab-salary" class="tab-panel hidden space-y-6 animate-fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Base Salary & OT Rates -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Base Salary &amp; OT Rates</h2>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">EA 1955</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="inputBasicSalary" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Monthly Basic (RM)</label>
+                <input id="inputBasicSalary" type="number" min="0" step="50" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+              </div>
+              <div>
+                <label for="inputDailyHours" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Normal Hours / Day</label>
+                <input id="inputDailyHours" type="number" min="1" max="12" step="0.5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                <span class="text-slate-500 dark:text-slate-400 block">Daily ORP (÷ 26)</span>
+                <span id="rateOrpDisplay" class="font-semibold text-slate-900 dark:text-white">RM 0.00</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                <span class="text-slate-500 dark:text-slate-400 block">Hourly HRP</span>
+                <span id="rateHrpDisplay" class="font-semibold text-slate-900 dark:text-white">RM 0.00/h</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Statutory Deductions (Auto vs Manual) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">EPF, SOCSO &amp; EIS</h2>
+              <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
+                <button id="btnModeAuto" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400">Auto</button>
+                <button id="btnModeManual" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors text-slate-500 dark:text-slate-400">Manual</button>
+              </div>
+            </div>
+
+            <!-- Auto Mode -->
+            <div id="statutoryAutoPanel" class="space-y-2.5 text-sm">
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+                <div>
+                  <span class="font-medium text-slate-800 dark:text-slate-200 block text-xs">EPF / KWSP (11%)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Employee statutory share</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span id="autoEpfVal" class="text-xs font-semibold tabular-nums">RM 0.00</span>
+                  <input id="chkAutoEpf" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
+                </div>
+              </label>
+
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+                <div>
+                  <span class="font-medium text-slate-800 dark:text-slate-200 block text-xs">SOCSO / PERKESO (~0.5%)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Capped at RM 6,000 wage</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span id="autoSocsoVal" class="text-xs font-semibold tabular-nums">RM 0.00</span>
+                  <input id="chkAutoSocso" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
+                </div>
+              </label>
+
+              <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+                <div>
+                  <span class="font-medium text-slate-800 dark:text-slate-200 block text-xs">EIS / SIP (0.2%)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Capped at RM 6,000 wage</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span id="autoEisVal" class="text-xs font-semibold tabular-nums">RM 0.00</span>
+                  <input id="chkAutoEis" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
+                </div>
+              </label>
+            </div>
+
+            <!-- Manual Mode -->
+            <div id="statutoryManualPanel" class="hidden space-y-3">
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label for="inputManualEpf" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">EPF (RM)</label>
+                  <input id="inputManualEpf" type="number" min="0" step="1" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                </div>
+                <div>
+                  <label for="inputManualSocso" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">SOCSO (RM)</label>
+                  <input id="inputManualSocso" type="number" min="0" step="0.05" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                </div>
+                <div>
+                  <label for="inputManualEis" class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">EIS (RM)</label>
+                  <input id="inputManualEis" type="number" min="0" step="0.05" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Enter exact figures from your payslip.</p>
+            </div>
+          </div>
+
+          <!-- Custom Additions / Deductions -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Custom Add / Deduct</h2>
+            <form id="formAdjustment" class="space-y-2.5" novalidate>
+              <div class="grid grid-cols-12 gap-2">
+                <input id="adjLabel" type="text" placeholder="e.g. Shift Allowance, PCB Tax" class="col-span-7 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                <input id="adjAmount" type="number" min="0.01" step="0.01" placeholder="RM" class="col-span-5 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="adjType" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                  <option value="add">+ Addition (Allowance / Bonus)</option>
+                  <option value="deduct">- Deduction (Tax / Zakat / Loan)</option>
+                </select>
+                <button type="submit" class="px-4 py-2 text-xs font-medium rounded-xl bg-slate-900 dark:bg-indigo-600 text-white hover:opacity-90 transition-opacity">Add</button>
+              </div>
+              <p id="adjError" class="hidden text-xs text-rose-500"></p>
+            </form>
+
+            <div id="customAdjList" class="space-y-1.5 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Payslip Summary Card -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">Monthly Payslip Summary</h2>
+              <p id="payslipMonthSubtitle" class="text-xs text-slate-500 dark:text-slate-400">December 2026</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">MYR (RM)</span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-6 text-sm">
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Earnings</h3>
+              <div class="space-y-2" id="payslipEarnings"></div>
+              <div class="flex items-center justify-between pt-2.5 border-t border-dashed border-slate-200 dark:border-slate-800 font-semibold">
+                <span>Gross Earnings</span>
+                <span id="payslipGrossTotal" class="tabular-nums">RM 0.00</span>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Deductions</h3>
+              <div class="space-y-2" id="payslipDeductions"></div>
+              <div class="flex items-center justify-between pt-2.5 border-t border-dashed border-slate-200 dark:border-slate-800 font-semibold text-rose-600 dark:text-rose-400">
+                <span>Total Deductions</span>
+                <span id="payslipDeductTotal" class="tabular-nums">- RM 0.00</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white p-5 flex items-center justify-between gap-4">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-slate-300 dark:text-indigo-100 font-medium">Estimated Net Take-Home</span>
+                <p id="payslipPlannedNote" class="text-[11px] text-slate-400 dark:text-indigo-200 mt-0.5">Includes logged OT only</p>
+              </div>
+              <div id="payslipNetFinal" class="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums">RM 0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: Log / Edit Day Entry -->
+  <div id="dayModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="dayModalTitle" class="text-base font-semibold text-slate-900 dark:text-white">Log OT / Leave</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Update daily hours, plan OT, or set leave</p>
+        </div>
+        <button id="btnCloseDayModal" type="button" aria-label="Close modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="formDayEntry" class="p-5 space-y-4 overflow-y-auto" novalidate>
+        <div>
+          <label for="entryDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Date</label>
+          <input id="entryDate" type="date" required class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+
+        <div>
+          <label for="entryType" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Day Status</label>
+          <select id="entryType" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+            <option value="work">Work Day (Log OT)</option>
+            <option value="planned_ot">Planned OT (Upcoming)</option>
+            <option value="annual_leave">Annual Leave (AL)</option>
+            <option value="medical_leave">Medical Leave (MC)</option>
+            <option value="unpaid_leave">Unpaid Leave (Deducts 1 Day ORP)</option>
+            <option value="public_holiday">Public Holiday (PH)</option>
+            <option value="rest_day">Rest Day</option>
           </select>
         </div>
-        <button class="bevel-btn primary full-btn" onclick="addOT()" id="btn-save-ot">Add OT Record</button>
-      </div>
 
-      <div id="ot-list" class="record-list"></div>
+        <div id="otFieldsGroup" class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="entryOtHours" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">OT Hours (0–12)</label>
+            <input id="entryOtHours" type="number" min="0" max="12" step="0.5" placeholder="e.g. 2.5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+          </div>
+          <div>
+            <label for="entryOtRate" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">OT Multiplier</label>
+            <select id="entryOtRate" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+              <option value="1.5">1.5× Normal Day</option>
+              <option value="2.0">2.0× Rest Day</option>
+              <option value="3.0">3.0× Public Holiday</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="entryPayPreview" class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 flex items-center justify-between text-xs">
+          <span class="text-indigo-700 dark:text-indigo-300 font-medium">Estimated OT Pay</span>
+          <span id="entryPayPreviewVal" class="font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">RM 0.00</span>
+        </div>
+
+        <div>
+          <label for="entryNote" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Note (Optional)</label>
+          <input id="entryNote" type="text" maxlength="80" placeholder="e.g. Urgent shipment, Line B setup" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+
+        <p id="dayFormError" class="hidden text-xs text-rose-500 font-medium"></p>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button id="btnDeleteDayEntry" type="button" class="hidden px-3.5 py-2 text-xs font-medium rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
+            Delete Entry
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btnCancelDayModal" type="button" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-xs font-medium rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors">Save Entry</button>
+          </div>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <!-- ================= VIEW 4: EXPENSE ================= -->
-    <div id="view-expense" class="view">
-      <div class="view-header">
-        <h2 id="title-exp">EXPENSE</h2>
-        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
+  <!-- MODAL: Data & Backup -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900 dark:text-white">Data &amp; Backup</h3>
+        <button id="btnCloseDataModal" type="button" aria-label="Close data modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
+      <div class="p-5 space-y-3 text-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400">Your OT logs and salary settings are saved automatically in this browser.</p>
 
-      <div class="bevel-box form-card">
-        <div class="form-group">
-          <label id="lbl-exp-name">Item / Commitment</label>
-          <input type="text" id="exp-name" class="form-input" placeholder="e.g. Bike, Electricity, Food" />
+        <button id="btnExportJson" type="button" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-xs font-medium">
+          <span class="flex items-center gap-2"><i data-lucide="download" class="w-4 h-4 text-indigo-500"></i> Export Backup (JSON)</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        </button>
+
+        <label class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-xs font-medium cursor-pointer">
+          <span class="flex items-center gap-2"><i data-lucide="upload" class="w-4 h-4 text-emerald-500"></i> Import Backup (JSON)</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+          <button id="btnLoadSample" type="button" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition-colors text-left flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Restore Sample Data (Dec 2026)
+          </button>
+          <button id="btnClearMonth" type="button" class="w-full px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium transition-colors text-left flex items-center gap-2">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Current Month Entries
+          </button>
         </div>
-        <div class="form-group">
-          <label id="lbl-exp-tag">Category / Tag</label>
-          <select id="exp-tag" class="form-select">
-            <option value="Commitment">Commitment</option>
-            <option value="Food">Food & Drink</option>
-            <option value="Transport">Transport / Fuel</option>
-            <option value="Bills">Bills & Utilities</option>
-            <option value="Shopping">Shopping</option>
-            <option value="Others">Others</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label id="lbl-exp-amt">Amount (RM)</label>
-            <input type="number" step="0.01" id="exp-amt" class="form-input" placeholder="0.00" />
-          </div>
-          <div class="form-group">
-            <label id="lbl-exp-date">Date</label>
-            <input type="date" id="exp-date" class="form-input" />
-          </div>
-        </div>
-        <button class="bevel-btn primary full-btn" onclick="addExpense()" id="btn-save-exp">Add Expense</button>
-      </div>
-
-      <div id="exp-list" class="record-list"></div>
-    </div>
-
-    <!-- ================= VIEW 5: SALARY ================= -->
-    <div id="view-salary" class="view">
-      <div class="view-header">
-        <h2 id="title-sal">SALARY</h2>
-        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
-      </div>
-
-      <!-- Breakdown Summary -->
-      <div class="bevel-box form-card">
-        <div class="summary-row"><span id="sum-lbl-basic">Basic Salary</span><span id="sum-basic">RM 0.00</span></div>
-        <div class="summary-row"><span id="sum-lbl-allow">Other Allowance</span><span id="sum-allow" style="color:var(--success);">+RM 0.00</span></div>
-        <div class="summary-row"><span id="sum-lbl-ot">Total OT Pay</span><span id="sum-ot" style="color:var(--success);">+RM 0.00</span></div>
-        <div class="summary-row"><span id="sum-lbl-stat">EPF + SOCSO + EIS</span><span id="sum-stat" style="color:var(--danger);">-RM 0.00</span></div>
-        <div class="summary-row"><span id="sum-lbl-oded">Other Deductions</span><span id="sum-oded" style="color:var(--danger);">-RM 0.00</span></div>
-        <div class="summary-row" style="font-size:16px;padding-top:10px;"><span id="sum-lbl-net">NET SALARY</span><span id="sum-net">RM 0.00</span></div>
-      </div>
-
-      <div class="bevel-box form-card">
-        <div class="form-group">
-          <label id="lbl-sal-basic">Basic Salary (RM)</label>
-          <input type="number" step="0.01" id="sal-basic" class="form-input" oninput="handleAutoCalcPreview()" />
-        </div>
-
-        <label style="font-size:12.5px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:6px;" id="lbl-sal-mode">EPF / SOCSO / EIS Mode</label>
-        <div class="mode-toggle">
-          <button class="bevel-btn mode-btn" id="btn-mode-auto" onclick="setDeductionMode('auto')">AUTO</button>
-          <button class="bevel-btn mode-btn" id="btn-mode-manual" onclick="setDeductionMode('manual')">MANUAL</button>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label id="lbl-sal-epf">EPF / KWSP (RM)</label>
-            <input type="number" step="0.01" id="sal-epf" class="form-input" />
-          </div>
-          <div class="form-group">
-            <label>SOCSO (RM)</label>
-            <input type="number" step="0.05" id="sal-socso" class="form-input" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label>EIS (RM)</label>
-          <input type="number" step="0.05" id="sal-eis" class="form-input" />
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label id="lbl-sal-allow">Other Allowance (RM)</label>
-            <input type="number" step="0.01" id="sal-allow" class="form-input" placeholder="0.00" />
-          </div>
-          <div class="form-group">
-            <label id="lbl-sal-oded">Other Deductions (RM)</label>
-            <input type="number" step="0.01" id="sal-oded" class="form-input" placeholder="0.00" />
-          </div>
-        </div>
-
-        <button class="bevel-btn primary full-btn" onclick="saveSalary()" id="btn-save-sal">Save Salary</button>
       </div>
     </div>
+  </div>
 
-    <!-- ================= VIEW 6: CALENDAR ================= -->
-    <div id="view-calendar" class="view">
-      <div class="view-header">
-        <h2 id="title-cal">CALENDAR</h2>
-        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
+  <!-- MODAL: Confirmation Dialog -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
+      <div>
+        <h3 id="confirmTitle" class="text-sm font-semibold text-slate-900 dark:text-white">Confirm Action</h3>
+        <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
       </div>
-
-      <div class="bevel-box form-card">
-        <div class="cal-nav">
-          <button class="bevel-btn" style="padding:6px 12px;" onclick="changeMonth(-1)">◀</button>
-          <div class="cal-month" id="cal-month-label">NOV 2026</div>
-          <button class="bevel-btn" style="padding:6px 12px;" onclick="changeMonth(1)">▶</button>
-        </div>
-        <div class="cal-grid" id="cal-grid"></div>
-      </div>
-
-      <div class="bevel-box form-card" id="cal-day-detail">
-        <div style="font-size:14px;font-weight:800;margin-bottom:8px;" id="cal-selected-date">Select a date</div>
-        <div id="cal-day-records" style="font-size:13px;color:var(--text-muted);font-weight:600;">Tap any date to view OT & Expenses.</div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
+        <button id="btnConfirmOk" type="button" class="px-3.5 py-2 text-xs font-medium rounded-xl bg-rose-600 hover:bg-rose-700 text-white">Confirm</button>
       </div>
     </div>
+  </div>
 
-    <!-- ================= VIEW 7: SETTING ================= -->
-    <div id="view-setting" class="view">
-      <div class="view-header">
-        <h2 id="title-set">SETTING</h2>
-        <button class="bevel-btn close-btn" onclick="openView('view-home')">✕</button>
-      </div>
-
-      <!-- Profile -->
-      <div class="bevel-box form-card">
-        <div class="form-group">
-          <label id="lbl-set-name">Display Name</label>
-          <input type="text" id="set-name" class="form-input" />
-        </div>
-        <button class="bevel-btn primary full-btn" onclick="saveProfile()" id="btn-save-set">Save Profile</button>
-      </div>
-
-      <!-- Theme & Language -->
-      <div class="bevel-box form-card">
-        <label style="font-size:13px;font-weight:700;color:var(--text-muted);" id="lbl-theme">Theme Color</label>
-        <div class="theme-grid">
-          <button class="bevel-btn theme-btn" onclick="setTheme('light')">Clean Light</button>
-          <button class="bevel-btn theme-btn" onclick="setTheme('dark')">Midnight Dark</button>
-          <button class="bevel-btn theme-btn" onclick="setTheme('matcha')">Matcha Sage</button>
-          <button class="bevel-btn theme-btn" onclick="setTheme('sunset')">Sunset Peach</button>
-        </div>
-
-        <div style="margin-top:16px;">
-          <label style="font-size:13px;font-weight:700;color:var(--text-muted);" id="lbl-lang">Language / Bahasa</label>
-          <div class="theme-grid">
-            <button class="bevel-btn theme-btn" onclick="setLang('en')">English</button>
-            <button class="bevel-btn theme-btn" onclick="setLang('ms')">Bahasa Melayu</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Backup & Reset -->
-      <div class="bevel-box form-card">
-        <label style="font-size:13px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:10px;" id="lbl-backup">Data Backup & Reset</label>
-        <div class="form-row" style="margin-bottom:12px;">
-          <button class="bevel-btn" style="padding:12px;font-size:13px;" onclick="exportData()">Export JSON</button>
-          <button class="bevel-btn" style="padding:12px;font-size:13px;" onclick="document.getElementById('import-file').click()">Import JSON</button>
-          <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)" />
-        </div>
-        <button class="bevel-btn danger full-btn" onclick="resetMonth()" id="btn-reset-month">Reset Monthly OT & Expenses</button>
-      </div>
-    </div>
-
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-lg transition-all">
+    <i data-lucide="check-circle-2" id="toastIcon" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+    <span id="toastText">Saved</span>
   </div>
 
   <script>
-    // ================= STATE =================
-    const defaultData = {
-      name: "Zad",
-      basic: 2500,
-      deductMode: "auto",
-      epfAmt: 275,
-      socso: 12.25,
-      eis: 4.90,
-      allowance: 0,
-      otherDeduct: 0,
-      theme: "light",
-      lang: "en",
-      otRecords: [],
-      expenses: []
-    };
+    (function () {
+      const STORAGE_KEY = 'otflow_tracker_v1';
+      const MONTH_NAMES = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
 
-    let state = { ...defaultData, ...(JSON.parse(localStorage.getItem("zad_ot_app_v3")) || {}) };
-    let calDate = new Date();
-    let selectedCalDate = new Date().toISOString().slice(0, 10);
-
-    // ================= TRANSLATIONS =================
-    const i18n = {
-      en: {
-        welcome: "Welcome,",
-        netSalary: "Estimated Net Salary",
-        totalOt: "Total OT",
-        balance: "Net Balance",
-        totalExp: "Total Expense",
-        dateTime: "Date & Time",
-        quickOt: "+ Log OT",
-        quickExp: "+ Expense",
-        menuTitle: "MENU",
-        otTitle: "OT RECORD",
-        otSub: "Log hours & track overtime pay",
-        expTitle: "EXPENSE",
-        expSub: "Commitments, tags & daily spending",
-        salTitle: "SALARY",
-        salSub: "Basic, Auto/Manual EPF, Allowance & Deductions",
-        calTitle: "CALENDAR",
-        calSub: "View daily OT & expense history",
-        setTitle: "SETTING",
-        setSub: "Profile, Theme, Language & Backup",
-        lblOtDate: "Date",
-        lblOtHours: "Hours",
-        lblOtRate: "Rate Multiplier",
-        optR1: "1.5x (Normal Day)",
-        optR2: "2.0x (Rest Day)",
-        optR3: "3.0x (Public Holiday)",
-        saveOt: "Add OT Record",
-        lblExpName: "Item / Commitment",
-        phExpName: "e.g. Bike, Electricity, Food",
-        lblExpTag: "Category / Tag",
-        lblExpAmt: "Amount (RM)",
-        lblExpDate: "Date",
-        saveExp: "Add Expense",
-        saveSal: "Save Salary",
-        saveSet: "Save Profile",
-        resetMonth: "Reset Monthly OT & Expenses",
-        emptyOt: "No OT records yet.",
-        emptyExp: "No expenses recorded yet.",
-        sumBasic: "Basic Salary",
-        sumAllow: "Other Allowance",
-        sumOt: "Total OT Pay",
-        sumStat: "EPF + SOCSO + EIS",
-        sumOded: "Other Deductions",
-        sumNet: "NET SALARY"
-      },
-      ms: {
-        welcome: "Selamat Datang,",
-        netSalary: "Anggaran Gaji Bersih",
-        totalOt: "Jumlah OT",
-        balance: "Baki Bersih",
-        totalExp: "Jumlah Belanja",
-        dateTime: "Tarikh & Masa",
-        quickOt: "+ Rekod OT",
-        quickExp: "+ Belanja",
-        menuTitle: "MENU",
-        otTitle: "REKOD OT",
-        otSub: "Catat jam & kira bayaran OT",
-        expTitle: "PERBELANJAAN",
-        expSub: "Komitmen, kategori & belanja harian",
-        salTitle: "GAJI",
-        salSub: "Gaji Pokok, Auto/Manual KWSP, Elaun & Potongan",
-        calTitle: "KALENDAR",
-        calSub: "Lihat sejarah OT & belanja harian",
-        setTitle: "TETAPAN",
-        setSub: "Profil, Tema, Bahasa & Backup",
-        lblOtDate: "Tarikh",
-        lblOtHours: "Jumlah Jam",
-        lblOtRate: "Kadar OT",
-        optR1: "1.5x (Hari Biasa)",
-        optR2: "2.0x (Hari Rehat)",
-        optR3: "3.0x (Cuti Umum)",
-        saveOt: "Simpan Rekod OT",
-        lblExpName: "Perkara / Komitmen",
-        phExpName: "cth. Motor, Bil Api, Makan",
-        lblExpTag: "Kategori / Tag",
-        lblExpAmt: "Jumlah (RM)",
-        lblExpDate: "Tarikh",
-        saveExp: "Simpan Belanja",
-        saveSal: "Simpan Gaji",
-        saveSet: "Simpan Profil",
-        resetMonth: "Reset Rekod OT & Belanja Bulanan",
-        emptyOt: "Belum ada rekod OT lagi.",
-        emptyExp: "Belum ada rekod belanja lagi.",
-        sumBasic: "Gaji Pokok",
-        sumAllow: "Elaun Tambahan",
-        sumOt: "Jumlah Bayaran OT",
-        sumStat: "KWSP + PERKESO + EIS",
-        sumOded: "Potongan Lain",
-        sumNet: "GAJI BERSIH"
-      }
-    };
-
-    function saveState() {
-      localStorage.setItem("zad_ot_app_v3", JSON.stringify(state));
-      renderAll();
-    }
-
-    function openView(viewId) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.getElementById(viewId).classList.add("active");
-      if (viewId === "view-calendar") renderCalendar();
-      window.scrollTo(0, 0);
-    }
-
-    // ================= AUTO CALCULATION (MALAYSIA) =================
-    function calcStatutoryAuto(basic) {
-      const b = Number(basic) || 0;
-      const epf = Math.ceil(b * 0.11); // Standard 11%
-      const capped = Math.min(b, 6000); // SOCSO/EIS wage ceiling RM6000
-      const socso = Number((capped * 0.005).toFixed(2));
-      const eis = Number((capped * 0.002).toFixed(2));
-      return { epf, socso, eis };
-    }
-
-    function getHourlyRate() {
-      return (Number(state.basic) || 0) / 26 / 8;
-    }
-
-    function calculateTotals() {
-      const basic = Number(state.basic) || 0;
-      const allowance = Number(state.allowance) || 0;
-      const otherDeduct = Number(state.otherDeduct) || 0;
-      const hourly = getHourlyRate();
-
-      let totalOtHours = 0;
-      let totalOtPay = 0;
-      state.otRecords.forEach(r => {
-        totalOtHours += Number(r.hours);
-        totalOtPay += Number(r.hours) * hourly * Number(r.rate);
-      });
-
-      let epf, socso, eis;
-      if (state.deductMode === "auto") {
-        const auto = calcStatutoryAuto(basic);
-        epf = auto.epf; socso = auto.socso; eis = auto.eis;
-      } else {
-        epf = Number(state.epfAmt) || 0;
-        socso = Number(state.socso) || 0;
-        eis = Number(state.eis) || 0;
+      function getSampleData() {
+        return {
+          settings: {
+            basicSalary: 3200,
+            normalDailyHours: 8,
+            deductionMode: 'auto',
+            autoFlags: { epf: true, socso: true, eis: true },
+            manualStatutory: { epf: 352, socso: 15.75, eis: 6.30 },
+            theme: 'light'
+          },
+          entries: {
+            '2026-12-01': { type: 'work', otHours: 2.0, otRate: 1.5, note: 'Production line setup' },
+            '2026-12-03': { type: 'work', otHours: 3.0, otRate: 1.5, note: 'Urgent delivery batch' },
+            '2026-12-05': { type: 'work', otHours: 4.0, otRate: 2.0, note: 'Saturday rest day OT' },
+            '2026-12-08': { type: 'work', otHours: 2.5, otRate: 1.5, note: 'Quality audit prep' },
+            '2026-12-10': { type: 'work', otHours: 3.0, otRate: 1.5, note: 'End-of-week backlog' },
+            '2026-12-12': { type: 'work', otHours: 4.0, otRate: 2.0, note: 'Weekend line support' },
+            '2026-12-14': { type: 'annual_leave', otHours: 0, otRate: 1.5, note: 'Personal errand' },
+            '2026-12-17': { type: 'planned_ot', otHours: 2.0, otRate: 1.5, note: 'Planned stock check' },
+            '2026-12-19': { type: 'planned_ot', otHours: 4.0, otRate: 2.0, note: 'Planned Saturday OT' },
+            '2026-12-25': { type: 'public_holiday', otHours: 0, otRate: 3.0, note: 'Christmas Day' }
+          },
+          adjustments: {
+            '2026-12': [
+              { id: 'adj_1', label: 'Transport Allowance', type: 'add', amount: 150 },
+              { id: 'adj_2', label: 'Meal Allowance', type: 'add', amount: 80 },
+              { id: 'adj_3', label: 'Zakat', type: 'deduct', amount: 50 }
+            ]
+          }
+        };
       }
 
-      const statDeduct = epf + socso + eis;
-      const totalDeduct = statDeduct + otherDeduct;
-      const netSalary = basic + allowance + totalOtPay - totalDeduct;
+      let state = loadState();
+      let currentYear = 2026;
+      let currentMonth = 11;
+      let activeTab = 'overview';
+      let calendarFilter = 'all';
+      let chartInstance = null;
+      let pendingConfirmAction = null;
+      let toastTimer = null;
 
-      let totalExpense = 0;
-      state.expenses.forEach(e => totalExpense += Number(e.amount));
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.settings && parsed.entries) return parsed;
+          }
+        } catch (e) {}
+        return getSampleData();
+      }
 
-      const balance = netSalary - totalExpense;
-      return { basic, allowance, totalOtHours, totalOtPay, epf, socso, eis, statDeduct, otherDeduct, totalDeduct, netSalary, totalExpense, balance };
-    }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
 
-    // ================= RENDER =================
-    function renderAll() {
-      document.documentElement.setAttribute("data-theme", state.theme || "light");
-      const t = i18n[state.lang || "en"];
+      function fmtRM(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return 'RM 0.00';
+        return 'RM ' + num.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
 
-      // Texts & Placeholders
-      document.getElementById("lbl-welcome").textContent = t.welcome;
-      document.getElementById("lbl-net-salary").textContent = t.netSalary;
-      document.getElementById("lbl-total-ot").textContent = t.totalOt;
-      document.getElementById("lbl-balance").textContent = t.balance;
-      document.getElementById("lbl-total-exp").textContent = t.totalExp;
-      document.getElementById("lbl-datetime").textContent = t.dateTime;
-      document.getElementById("btn-quick-ot").textContent = t.quickOt;
-      document.getElementById("btn-quick-exp").textContent = t.quickExp;
+      function getMonthKey(year, monthIdx) {
+        return `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+      }
 
-      document.getElementById("lbl-menu-title").textContent = t.menuTitle;
-      document.getElementById("menu-ot-title").textContent = t.otTitle;
-      document.getElementById("menu-ot-sub").textContent = t.otSub;
-      document.getElementById("menu-exp-title").textContent = t.expTitle;
-      document.getElementById("menu-exp-sub").textContent = t.expSub;
-      document.getElementById("menu-sal-title").textContent = t.salTitle;
-      document.getElementById("menu-sal-sub").textContent = t.salSub;
-      document.getElementById("menu-cal-title").textContent = t.calTitle;
-      document.getElementById("menu-cal-sub").textContent = t.calSub;
-      document.getElementById("menu-set-title").textContent = t.setTitle;
-      document.getElementById("menu-set-sub").textContent = t.setSub;
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
 
-      document.getElementById("title-ot").textContent = t.otTitle;
-      document.getElementById("title-exp").textContent = t.expTitle;
-      document.getElementById("title-sal").textContent = t.salTitle;
-      document.getElementById("title-cal").textContent = t.calTitle;
-      document.getElementById("title-set").textContent = t.setTitle;
+      function getRates() {
+        const basic = Math.max(0, Number(state.settings.basicSalary) || 0);
+        const dailyHours = Math.max(1, Number(state.settings.normalDailyHours) || 8);
+        const orp = basic / 26;
+        const hrp = orp / dailyHours;
+        return { basic, dailyHours, orp, hrp };
+      }
 
-      document.getElementById("lbl-ot-date").textContent = t.lblOtDate;
-      document.getElementById("lbl-ot-hours").textContent = t.lblOtHours;
-      document.getElementById("lbl-ot-rate").textContent = t.lblOtRate;
-      document.getElementById("opt-rate-1").textContent = t.optR1;
-      document.getElementById("opt-rate-2").textContent = t.optR2;
-      document.getElementById("opt-rate-3").textContent = t.optR3;
-      document.getElementById("btn-save-ot").textContent = t.saveOt;
+      function calcAutoStatutory(grossForStatutory, basicAndFixed) {
+        const epf = basicAndFixed > 0 ? Math.ceil(basicAndFixed * 0.11) : 0;
 
-      document.getElementById("lbl-exp-name").textContent = t.lblExpName;
-      document.getElementById("exp-name").placeholder = t.phExpName;
-      document.getElementById("lbl-exp-tag").textContent = t.lblExpTag;
-      document.getElementById("lbl-exp-amt").textContent = t.lblExpAmt;
-      document.getElementById("lbl-exp-date").textContent = t.lblExpDate;
-      document.getElementById("btn-save-exp").textContent = t.saveExp;
+        let socso = 0;
+        if (grossForStatutory > 0) {
+          if (grossForStatutory > 6000) {
+            socso = 29.75;
+          } else {
+            const bandMid = Math.floor((grossForStatutory - 0.01) / 100) * 100 + 50;
+            socso = Math.max(0.10, Math.round(bandMid * 0.005 * 20) / 20);
+          }
+        }
 
-      document.getElementById("btn-save-sal").textContent = t.saveSal;
-      document.getElementById("btn-save-set").textContent = t.saveSet;
-      document.getElementById("btn-reset-month").textContent = t.resetMonth;
+        let eis = 0;
+        if (grossForStatutory > 0) {
+          if (grossForStatutory > 6000) {
+            eis = 11.90;
+          } else {
+            const bandIdx = Math.floor((grossForStatutory - 0.01) / 100);
+            eis = Math.max(0.05, Number(((bandIdx * 0.20) + 0.10).toFixed(2)));
+          }
+        }
 
-      document.getElementById("sum-lbl-basic").textContent = t.sumBasic;
-      document.getElementById("sum-lbl-allow").textContent = t.sumAllow;
-      document.getElementById("sum-lbl-ot").textContent = t.sumOt;
-      document.getElementById("sum-lbl-stat").textContent = t.sumStat;
-      document.getElementById("sum-lbl-oded").textContent = t.sumOded;
-      document.getElementById("sum-lbl-net").textContent = t.sumNet;
+        return { epf, socso, eis };
+      }
 
-      // Profile
-      const name = state.name || "Zad";
-      document.getElementById("display-name").textContent = name;
-      document.getElementById("avatar-letter").textContent = name.charAt(0).toUpperCase();
-      document.getElementById("set-name").value = name;
+      function getMonthEntries(monthKey) {
+        const list = [];
+        Object.keys(state.entries).forEach((dateStr) => {
+          if (dateStr.startsWith(monthKey + '-')) {
+            list.push({ date: dateStr, ...state.entries[dateStr] });
+          }
+        });
+        list.sort((a, b) => a.date.localeCompare(b.date));
+        return list;
+      }
 
-      // Numbers
-      const c = calculateTotals();
-      document.getElementById("dash-net").textContent = `RM ${c.netSalary.toFixed(2)}`;
-      document.getElementById("dash-basic-sub").textContent = `Basic: RM ${c.basic.toFixed(0)}`;
-      document.getElementById("dash-deduct-sub").textContent = `Deduct: -RM ${c.totalDeduct.toFixed(2)}`;
-      document.getElementById("dash-ot").textContent = `${c.totalOtHours.toFixed(1)}h (RM ${c.totalOtPay.toFixed(2)})`;
-      document.getElementById("dash-balance").textContent = `RM ${c.balance.toFixed(2)}`;
-      document.getElementById("dash-expense").textContent = `RM ${c.totalExpense.toFixed(2)}`;
+      function calculateMonthSummary(monthKey) {
+        const { basic, orp, hrp } = getRates();
+        const entries = getMonthEntries(monthKey);
+        const adjustments = state.adjustments[monthKey] || [];
 
-      // Salary View Breakdown & Inputs
-      document.getElementById("sum-basic").textContent = `RM ${c.basic.toFixed(2)}`;
-      document.getElementById("sum-allow").textContent = `+RM ${c.allowance.toFixed(2)}`;
-      document.getElementById("sum-ot").textContent = `+RM ${c.totalOtPay.toFixed(2)}`;
-      document.getElementById("sum-stat").textContent = `-RM ${c.statDeduct.toFixed(2)}`;
-      document.getElementById("sum-oded").textContent = `-RM ${c.otherDeduct.toFixed(2)}`;
-      document.getElementById("sum-net").textContent = `RM ${c.netSalary.toFixed(2)}`;
+        let otHours15 = 0, otHours20 = 0, otHours30 = 0;
+        let plannedHours = 0, plannedPay = 0;
+        let alCount = 0, mcCount = 0, uplCount = 0, phCount = 0;
 
-      document.getElementById("sal-basic").value = state.basic;
-      document.getElementById("sal-epf").value = c.epf;
-      document.getElementById("sal-socso").value = c.socso;
-      document.getElementById("sal-eis").value = c.eis;
-      document.getElementById("sal-allow").value = state.allowance || 0;
-      document.getElementById("sal-oded").value = state.otherDeduct || 0;
+        entries.forEach((entry) => {
+          const hrs = Math.max(0, Number(entry.otHours) || 0);
+          const rate = Number(entry.otRate) || 1.5;
 
-      const isAuto = state.deductMode === "auto";
-      document.getElementById("btn-mode-auto").classList.toggle("active", isAuto);
-      document.getElementById("btn-mode-manual").classList.toggle("active", !isAuto);
-      document.getElementById("sal-epf").disabled = isAuto;
-      document.getElementById("sal-socso").disabled = isAuto;
-      document.getElementById("sal-eis").disabled = isAuto;
+          if (entry.type === 'planned_ot') {
+            plannedHours += hrs;
+            plannedPay += hrs * hrp * rate;
+          } else if (hrs > 0) {
+            if (rate === 3.0) otHours30 += hrs;
+            else if (rate === 2.0) otHours20 += hrs;
+            else otHours15 += hrs;
+          }
 
-      // OT List
-      const otList = document.getElementById("ot-list");
-      const hourly = getHourlyRate();
-      if (state.otRecords.length === 0) {
-        otList.innerHTML = `<div class="bevel-box empty-state">${t.emptyOt}</div>`;
-      } else {
-        otList.innerHTML = state.otRecords.map((r, i) => {
-          const pay = (Number(r.hours) * hourly * Number(r.rate)).toFixed(2);
-          return `
-            <div class="bevel-box record-item">
-              <div class="record-info">
-                <h4>${r.hours} hrs × ${r.rate}x</h4>
-                <p>${r.date}</p>
+          if (entry.type === 'annual_leave') alCount++;
+          if (entry.type === 'medical_leave') mcCount++;
+          if (entry.type === 'unpaid_leave') uplCount++;
+          if (entry.type === 'public_holiday') phCount++;
+        });
+
+        const otPay15 = otHours15 * hrp * 1.5;
+        const otPay20 = otHours20 * hrp * 2.0;
+        const otPay30 = otHours30 * hrp * 3.0;
+        const totalOtHours = otHours15 + otHours20 + otHours30;
+        const totalOtPay = otPay15 + otPay20 + otPay30;
+
+        const customAdditions = adjustments.filter(a => a.type === 'add');
+        const customDeductions = adjustments.filter(a => a.type === 'deduct');
+        const totalCustomAdd = customAdditions.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+        const totalCustomDeduct = customDeductions.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+
+        const unpaidLeaveDeduct = uplCount * orp;
+        const grossEarnings = basic + totalOtPay + totalCustomAdd;
+
+        const autoCalc = calcAutoStatutory(grossEarnings, Math.max(0, basic + totalCustomAdd - unpaidLeaveDeduct));
+        let epfDeduct = 0, socsoDeduct = 0, eisDeduct = 0;
+
+        if (state.settings.deductionMode === 'auto') {
+          epfDeduct = state.settings.autoFlags.epf ? autoCalc.epf : 0;
+          socsoDeduct = state.settings.autoFlags.socso ? autoCalc.socso : 0;
+          eisDeduct = state.settings.autoFlags.eis ? autoCalc.eis : 0;
+        } else {
+          epfDeduct = Math.max(0, Number(state.settings.manualStatutory.epf) || 0);
+          socsoDeduct = Math.max(0, Number(state.settings.manualStatutory.socso) || 0);
+          eisDeduct = Math.max(0, Number(state.settings.manualStatutory.eis) || 0);
+        }
+
+        const totalDeductions = epfDeduct + socsoDeduct + eisDeduct + unpaidLeaveDeduct + totalCustomDeduct;
+        const netPay = Math.max(0, grossEarnings - totalDeductions);
+
+        return {
+          basic, orp, hrp, entries,
+          otHours15, otHours20, otHours30, totalOtHours,
+          otPay15, otPay20, otPay30, totalOtPay,
+          plannedHours, plannedPay,
+          alCount, mcCount, uplCount, phCount,
+          customAdditions, customDeductions, totalCustomAdd, totalCustomDeduct,
+          unpaidLeaveDeduct, grossEarnings,
+          autoCalc, epfDeduct, socsoDeduct, eisDeduct,
+          totalDeductions, netPay
+        };
+      }
+
+      function applyTheme() {
+        const isDark = state.settings.theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+        document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+        if (chartInstance) renderChart();
+      }
+
+      function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        const text = document.getElementById('toastText');
+        const icon = document.getElementById('toastIcon');
+        text.textContent = message;
+        icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+        icon.className = isError
+          ? 'w-4 h-4 text-rose-400 dark:text-rose-600'
+          : 'w-4 h-4 text-emerald-400 dark:text-emerald-600';
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2600);
+      }
+
+      function setBodyScrollLock(locked) {
+        document.body.classList.toggle('overflow-hidden', locked);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setBodyScrollLock(true);
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingConfirmAction = null;
+        if (document.getElementById('dayModal').classList.contains('hidden') &&
+            document.getElementById('dataModal').classList.contains('hidden')) {
+          setBodyScrollLock(false);
+        }
+      }
+
+      function renderAll() {
+        const monthKey = getMonthKey(currentYear, currentMonth);
+        const label = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+        document.getElementById('currentMonthLabel').textContent = label;
+        document.getElementById('payslipMonthSubtitle').textContent = label;
+
+        const summary = calculateMonthSummary(monthKey);
+        renderOverview(summary);
+        renderCalendar(monthKey);
+        renderSalary(summary);
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderOverview(summary) {
+        document.getElementById('kpiNetPay').textContent = fmtRM(summary.netPay);
+        document.getElementById('kpiNetSub').textContent = `Deductions: ${fmtRM(summary.totalDeductions)}`;
+        document.getElementById('kpiOtPay').textContent = fmtRM(summary.totalOtPay);
+        document.getElementById('kpiPlannedSub').textContent = summary.plannedHours > 0
+          ? `+ ${fmtRM(summary.plannedPay)} planned (${summary.plannedHours.toFixed(1)}h)`
+          : 'No planned OT yet';
+
+        document.getElementById('kpiOtHours').textContent = `${summary.totalOtHours.toFixed(1)}h`;
+        const pct = Math.min(100, (summary.totalOtHours / 104) * 100);
+        const bar = document.getElementById('kpiOtBar');
+        bar.style.width = `${pct}%`;
+        bar.className = `h-full rounded-full transition-all duration-300 ${pct >= 90 ? 'bg-rose-500' : pct >= 70 ? 'bg-amber-500' : 'bg-indigo-600 dark:bg-indigo-500'}`;
+
+        const totalOff = summary.alCount + summary.mcCount + summary.uplCount + summary.phCount;
+        document.getElementById('kpiLeaveDays').textContent = `${totalOff} ${totalOff === 1 ? 'day' : 'days'}`;
+        document.getElementById('kpiLeaveSub').textContent = `${summary.alCount} AL · ${summary.mcCount} MC · ${summary.phCount} PH`;
+
+        renderChart(summary);
+
+        const listEl = document.getElementById('activityLogList');
+        const emptyEl = document.getElementById('activityEmptyState');
+        listEl.innerHTML = '';
+
+        if (summary.entries.length === 0) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        const sortedDesc = [...summary.entries].reverse();
+        sortedDesc.forEach((entry) => {
+          const hrs = Number(entry.otHours) || 0;
+          const rate = Number(entry.otRate) || 1.5;
+          const otPay = hrs * summary.hrp * rate;
+
+          const badgeMap = {
+            work: { label: 'OT Logged', cls: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' },
+            planned_ot: { label: 'Planned OT', cls: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300' },
+            annual_leave: { label: 'Annual Leave', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' },
+            medical_leave: { label: 'Medical Leave', cls: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' },
+            unpaid_leave: { label: 'Unpaid Leave', cls: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' },
+            public_holiday: { label: 'Public Holiday', cls: 'bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300' },
+            rest_day: { label: 'Rest Day', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }
+          };
+          const badge = badgeMap[entry.type] || badgeMap.work;
+
+          const dObj = new Date(entry.date + 'T00:00:00');
+          const dayLabel = dObj.toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric', month: 'short' });
+
+          const row = document.createElement('div');
+          row.className = 'px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors';
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-semibold text-slate-900 dark:text-white">${dayLabel}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${badge.cls}">${badge.label}</span>
+                ${hrs > 0 ? `<span class="text-xs font-medium text-slate-600 dark:text-slate-300">${hrs.toFixed(1)}h @ ${rate.toFixed(1)}×</span>` : ''}
               </div>
-              <div class="record-right">
-                <span class="record-amt" style="color:var(--success);">+RM ${pay}</span>
-                <button class="bevel-btn danger del-btn" onclick="deleteOT(${i})">✕</button>
-              </div>
+              ${entry.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(entry.note)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              ${hrs > 0 ? `<span class="text-sm font-semibold tabular-nums ${entry.type === 'planned_ot' ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white'}">${entry.type === 'planned_ot' ? '~' : '+'}${fmtRM(otPay)}</span>` : ''}
+              <button type="button" data-edit-date="${entry.date}" aria-label="Edit entry" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
             </div>
           `;
-        }).join("");
+          listEl.appendChild(row);
+        });
       }
 
-      // Expense List
-      const expList = document.getElementById("exp-list");
-      if (state.expenses.length === 0) {
-        expList.innerHTML = `<div class="bevel-box empty-state">${t.emptyExp}</div>`;
-      } else {
-        expList.innerHTML = state.expenses.map((e, i) => `
-          <div class="bevel-box record-item">
-            <div class="record-info">
-              <h4>${e.name}</h4>
-              <p>${e.date}</p>
-              <span class="tag-pill">${e.tag || "Others"}</span>
-            </div>
-            <div class="record-right">
-              <span class="record-amt" style="color:var(--danger);">-RM ${Number(e.amount).toFixed(2)}</span>
-              <button class="bevel-btn danger del-btn" onclick="deleteExpense(${i})">✕</button>
-            </div>
-          </div>
-        `).join("");
-      }
-    }
+      function renderChart(summaryArg) {
+        const monthKey = getMonthKey(currentYear, currentMonth);
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-    // ================= ACTIONS =================
-    function addOT() {
-      const date = document.getElementById("ot-date").value;
-      const hours = parseFloat(document.getElementById("ot-hours").value);
-      const rate = parseFloat(document.getElementById("ot-rate").value);
-      if (!date || isNaN(hours) || hours <= 0) return alert("Please enter valid date & hours.");
-      state.otRecords.unshift({ date, hours, rate });
-      document.getElementById("ot-hours").value = "";
-      saveState();
-    }
+        const labels = [];
+        const data15 = [];
+        const data20 = [];
+        const data30 = [];
 
-    function deleteOT(index) {
-      state.otRecords.splice(index, 1);
-      saveState();
-    }
-
-    function addExpense() {
-      const name = document.getElementById("exp-name").value.trim();
-      const tag = document.getElementById("exp-tag").value;
-      const amount = parseFloat(document.getElementById("exp-amt").value);
-      const date = document.getElementById("exp-date").value;
-      if (!name || isNaN(amount) || amount <= 0) return alert("Please enter valid item & amount.");
-      state.expenses.unshift({ name, tag, amount, date });
-      document.getElementById("exp-name").value = "";
-      document.getElementById("exp-amt").value = "";
-      saveState();
-    }
-
-    function deleteExpense(index) {
-      state.expenses.splice(index, 1);
-      saveState();
-    }
-
-    function setDeductionMode(mode) {
-      state.deductMode = mode;
-      saveState();
-    }
-
-    function handleAutoCalcPreview() {
-      if (state.deductMode === "auto") {
-        const auto = calcStatutoryAuto(document.getElementById("sal-basic").value);
-        document.getElementById("sal-epf").value = auto.epf;
-        document.getElementById("sal-socso").value = auto.socso;
-        document.getElementById("sal-eis").value = auto.eis;
-      }
-    }
-
-    function saveSalary() {
-      state.basic = parseFloat(document.getElementById("sal-basic").value) || 0;
-      state.allowance = parseFloat(document.getElementById("sal-allow").value) || 0;
-      state.otherDeduct = parseFloat(document.getElementById("sal-oded").value) || 0;
-      if (state.deductMode === "manual") {
-        state.epfAmt = parseFloat(document.getElementById("sal-epf").value) || 0;
-        state.socso = parseFloat(document.getElementById("sal-socso").value) || 0;
-        state.eis = parseFloat(document.getElementById("sal-eis").value) || 0;
-      }
-      saveState();
-      openView("view-home");
-    }
-
-    function saveProfile() {
-      state.name = document.getElementById("set-name").value.trim() || "Zad";
-      saveState();
-      openView("view-home");
-    }
-
-    function setTheme(theme) { state.theme = theme; saveState(); }
-    function setLang(lang) { state.lang = lang; saveState(); }
-
-    function resetMonth() {
-      if (confirm("Clear all OT & Expense records for a new month?")) {
-        state.otRecords = [];
-        state.expenses = [];
-        saveState();
-      }
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `zad-tracker-backup-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    }
-
-    function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          state = { ...defaultData, ...JSON.parse(e.target.result) };
-          saveState();
-          alert("Data restored!");
-        } catch {
-          alert("Invalid backup file.");
+        for (let d = 1; d <= daysInMonth; d++) {
+          labels.push(String(d));
+          const dateStr = `${monthKey}-${pad2(d)}`;
+          const e = state.entries[dateStr];
+          if (e && e.type !== 'planned_ot' && Number(e.otHours) > 0) {
+            const hrs = Number(e.otHours);
+            const rate = Number(e.otRate) || 1.5;
+            data15.push(rate === 1.5 ? hrs : 0);
+            data20.push(rate === 2.0 ? hrs : 0);
+            data30.push(rate === 3.0 ? hrs : 0);
+          } else {
+            data15.push(0);
+            data20.push(0);
+            data30.push(0);
+          }
         }
-      };
-      reader.readAsText(file);
-    }
 
-    // ================= CALENDAR LOGIC =================
-    function changeMonth(delta) {
-      calDate.setMonth(calDate.getMonth() + delta);
-      renderCalendar();
-    }
+        const isDark = state.settings.theme === 'dark';
+        const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+        const textColor = isDark ? '#94a3b8' : '#64748b';
 
-    function renderCalendar() {
-      const year = calDate.getFullYear();
-      const month = calDate.getMonth();
-      const monthNames = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-      document.getElementById("cal-month-label").textContent = `${monthNames[month]} ${year}`;
+        const ctx = document.getElementById('otChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: '1.5× Normal', data: data15, backgroundColor: '#6366f1', borderRadius: 4, maxBarThickness: 18 },
+              { label: '2.0× Rest Day', data: data20, backgroundColor: '#10b981', borderRadius: 4, maxBarThickness: 18 },
+              { label: '3.0× Holiday', data: data30, backgroundColor: '#a855f7', borderRadius: 4, maxBarThickness: 18 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+              y: { stacked: true, beginAtZero: true, suggestedMax: 6, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, stepSize: 2 } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: isDark ? '#0f172a' : '#1e293b',
+                padding: 10,
+                cornerRadius: 8,
+                callbacks: {
+                  title: (items) => `${MONTH_NAMES[currentMonth]} ${items[0].label}, ${currentYear}`,
+                  label: (ctx) => ctx.raw > 0 ? `${ctx.dataset.label}: ${ctx.raw}h` : null
+                }
+              }
+            }
+          }
+        });
+      }
 
-      const grid = document.getElementById("cal-grid");
-      const days = ["S","M","T","W","T","F","S"];
-      let html = days.map(d => `<div class="cal-day-name">${d}</div>`).join("");
+      function renderCalendar(monthKey) {
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
 
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const firstDay = new Date(currentYear, currentMonth, 1);
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const startOffset = (firstDay.getDay() + 6) % 7;
 
-      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+        for (let i = 0; i < startOffset; i++) {
+          const blank = document.createElement('div');
+          blank.className = 'min-h-[76px] sm:min-h-[96px] bg-slate-50/50 dark:bg-slate-950/30';
+          grid.appendChild(blank);
+        }
 
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateStr = `${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-        const hasOT = state.otRecords.some(r => r.date === dateStr);
-        const hasExp = state.expenses.some(e => e.date === dateStr);
-        const isSel = dateStr === selectedCalDate ? "selected" : "";
-        html += `
-          <div class="cal-cell ${isSel}" onclick="selectCalDay('${dateStr}')">
-            <span>${d}</span>
-            <div class="cal-dots">
-              ${hasOT ? `<span class="cal-dot" style="background:var(--success);"></span>` : ""}
-              ${hasExp ? `<span class="cal-dot" style="background:var(--danger);"></span>` : ""}
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${monthKey}-${pad2(day)}`;
+          const entry = state.entries[dateStr];
+          const isToday = dateStr === todayStr;
+
+          let showEntry = !!entry;
+          if (entry && calendarFilter !== 'all') {
+            if (calendarFilter === 'ot') showEntry = entry.type !== 'planned_ot' && Number(entry.otHours) > 0;
+            if (calendarFilter === 'planned') showEntry = entry.type === 'planned_ot';
+            if (calendarFilter === 'leave') showEntry = ['annual_leave', 'medical_leave', 'unpaid_leave', 'public_holiday'].includes(entry.type);
+          }
+
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.dataset.calDate = dateStr;
+          cell.className = 'min-h-[76px] sm:min-h-[96px] p-1.5 sm:p-2 text-left flex flex-col justify-between hover:bg-indigo-50/40 dark:hover:bg-indigo-500/5 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500/50';
+
+          let pillHtml = '';
+          if (showEntry && entry) {
+            const hrs = Number(entry.otHours) || 0;
+            if (entry.type === 'planned_ot') {
+              pillHtml = `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 truncate max-w-full">Plan ${hrs}h</span>`;
+            } else if (entry.type === 'annual_leave') {
+              pillHtml = `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 truncate max-w-full">AL</span>`;
+            } else if (entry.type === 'medical_leave') {
+              pillHtml = `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 truncate max-w-full">MC</span>`;
+            } else if (entry.type === 'unpaid_leave') {
+              pillHtml = `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300 truncate max-w-full">UPL</span>`;
+            } else if (entry.type === 'public_holiday') {
+              pillHtml = `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300 truncate max-w-full">${hrs > 0 ? `PH ${hrs}h` : 'PH'}</span>`;
+            } else if (hrs > 0) {
+              pillHtml = `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300 truncate max-w-full">${hrs}h OT</span>`;
+            } else if (entry.type === 'rest_day') {
+              pillHtml = `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">Rest</span>`;
+            }
+          }
+
+          cell.innerHTML = `
+            <div class="flex items-center justify-between w-full">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-300'}">${day}</span>
             </div>
+            <div class="space-y-1 w-full">
+              ${pillHtml}
+              ${showEntry && entry && entry.note ? `<p class="hidden sm:block text-[10px] text-slate-400 truncate">${escapeHtml(entry.note)}</p>` : ''}
+            </div>
+          `;
+          grid.appendChild(cell);
+        }
+      }
+
+      function renderSalary(summary) {
+        const basicEl = document.getElementById('inputBasicSalary');
+        if (document.activeElement !== basicEl) basicEl.value = state.settings.basicSalary;
+        const hrsEl = document.getElementById('inputDailyHours');
+        if (document.activeElement !== hrsEl) hrsEl.value = state.settings.normalDailyHours;
+
+        document.getElementById('rateOrpDisplay').textContent = fmtRM(summary.orp);
+        document.getElementById('rateHrpDisplay').textContent = `${fmtRM(summary.hrp)}/h`;
+
+        const isAuto = state.settings.deductionMode === 'auto';
+        document.getElementById('statutoryAutoPanel').classList.toggle('hidden', !isAuto);
+        document.getElementById('statutoryManualPanel').classList.toggle('hidden', isAuto);
+
+        const activeBtnCls = 'px-2.5 py-1 rounded-md font-medium transition-colors bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400';
+        const idleBtnCls = 'px-2.5 py-1 rounded-md font-medium transition-colors text-slate-500 dark:text-slate-400';
+        document.getElementById('btnModeAuto').className = isAuto ? activeBtnCls : idleBtnCls;
+        document.getElementById('btnModeManual').className = !isAuto ? activeBtnCls : idleBtnCls;
+
+        document.getElementById('chkAutoEpf').checked = !!state.settings.autoFlags.epf;
+        document.getElementById('chkAutoSocso').checked = !!state.settings.autoFlags.socso;
+        document.getElementById('chkAutoEis').checked = !!state.settings.autoFlags.eis;
+
+        document.getElementById('autoEpfVal').textContent = fmtRM(summary.autoCalc.epf);
+        document.getElementById('autoSocsoVal').textContent = fmtRM(summary.autoCalc.socso);
+        document.getElementById('autoEisVal').textContent = fmtRM(summary.autoCalc.eis);
+
+        const mEpf = document.getElementById('inputManualEpf');
+        const mSocso = document.getElementById('inputManualSocso');
+        const mEis = document.getElementById('inputManualEis');
+        if (document.activeElement !== mEpf) mEpf.value = state.settings.manualStatutory.epf;
+        if (document.activeElement !== mSocso) mSocso.value = state.settings.manualStatutory.socso;
+        if (document.activeElement !== mEis) mEis.value = state.settings.manualStatutory.eis;
+
+        const adjContainer = document.getElementById('customAdjList');
+        const monthKey = getMonthKey(currentYear, currentMonth);
+        const adjs = state.adjustments[monthKey] || [];
+        adjContainer.innerHTML = '';
+
+        if (adjs.length === 0) {
+          adjContainer.innerHTML = '<p class="text-xs text-slate-400 py-1">No custom additions or deductions this month.</p>';
+        } else {
+          adjs.forEach((adj) => {
+            const isAdd = adj.type === 'add';
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs';
+            row.innerHTML = `
+              <span class="font-medium text-slate-700 dark:text-slate-200 truncate pr-2">${escapeHtml(adj.label)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-semibold tabular-nums ${isAdd ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${isAdd ? '+' : '-'}${fmtRM(adj.amount)}</span>
+                <button type="button" data-del-adj="${adj.id}" aria-label="Remove item" class="text-slate-400 hover:text-rose-500 transition-colors">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            `;
+            adjContainer.appendChild(row);
+          });
+        }
+
+        const earningsEl = document.getElementById('payslipEarnings');
+        let earnRows = `
+          <div class="flex items-center justify-between">
+            <span class="text-slate-600 dark:text-slate-300">Basic Salary</span>
+            <span class="font-medium tabular-nums">${fmtRM(summary.basic)}</span>
           </div>
         `;
+        if (summary.otHours15 > 0) {
+          earnRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">OT 1.5× Normal (${summary.otHours15.toFixed(1)}h)</span>
+              <span class="font-medium tabular-nums text-indigo-600 dark:text-indigo-400">+ ${fmtRM(summary.otPay15)}</span>
+            </div>`;
+        }
+        if (summary.otHours20 > 0) {
+          earnRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">OT 2.0× Rest Day (${summary.otHours20.toFixed(1)}h)</span>
+              <span class="font-medium tabular-nums text-indigo-600 dark:text-indigo-400">+ ${fmtRM(summary.otPay20)}</span>
+            </div>`;
+        }
+        if (summary.otHours30 > 0) {
+          earnRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">OT 3.0× Public Holiday (${summary.otHours30.toFixed(1)}h)</span>
+              <span class="font-medium tabular-nums text-indigo-600 dark:text-indigo-400">+ ${fmtRM(summary.otPay30)}</span>
+            </div>`;
+        }
+        if (summary.totalOtHours === 0) {
+          earnRows += `
+            <div class="flex items-center justify-between text-slate-400">
+              <span>Overtime Pay (0.0h)</span>
+              <span class="tabular-nums">RM 0.00</span>
+            </div>`;
+        }
+        summary.customAdditions.forEach((a) => {
+          earnRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">${escapeHtml(a.label)}</span>
+              <span class="font-medium tabular-nums text-emerald-600 dark:text-emerald-400">+ ${fmtRM(a.amount)}</span>
+            </div>`;
+        });
+        earningsEl.innerHTML = earnRows;
+        document.getElementById('payslipGrossTotal').textContent = fmtRM(summary.grossEarnings);
+
+        const deductEl = document.getElementById('payslipDeductions');
+        let dedRows = '';
+        if (summary.epfDeduct > 0) {
+          dedRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">EPF / KWSP ${isAuto ? '(Auto 11%)' : '(Manual)'}</span>
+              <span class="font-medium tabular-nums">- ${fmtRM(summary.epfDeduct)}</span>
+            </div>`;
+        }
+        if (summary.socsoDeduct > 0) {
+          dedRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">SOCSO / PERKESO ${isAuto ? '(Auto)' : '(Manual)'}</span>
+              <span class="font-medium tabular-nums">- ${fmtRM(summary.socsoDeduct)}</span>
+            </div>`;
+        }
+        if (summary.eisDeduct > 0) {
+          dedRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">EIS / SIP ${isAuto ? '(Auto)' : '(Manual)'}</span>
+              <span class="font-medium tabular-nums">- ${fmtRM(summary.eisDeduct)}</span>
+            </div>`;
+        }
+        if (summary.unpaidLeaveDeduct > 0) {
+          dedRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">Unpaid Leave (${summary.uplCount}d × ORP)</span>
+              <span class="font-medium tabular-nums">- ${fmtRM(summary.unpaidLeaveDeduct)}</span>
+            </div>`;
+        }
+        summary.customDeductions.forEach((d) => {
+          dedRows += `
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 dark:text-slate-300">${escapeHtml(d.label)}</span>
+              <span class="font-medium tabular-nums">- ${fmtRM(d.amount)}</span>
+            </div>`;
+        });
+        if (!dedRows) {
+          dedRows = '<p class="text-xs text-slate-400">No deductions applied.</p>';
+        }
+        deductEl.innerHTML = dedRows;
+        document.getElementById('payslipDeductTotal').textContent = `- ${fmtRM(summary.totalDeductions)}`;
+
+        document.getElementById('payslipNetFinal').textContent = fmtRM(summary.netPay);
+        document.getElementById('payslipPlannedNote').textContent = summary.plannedHours > 0
+          ? `Projected with planned OT: ${fmtRM(summary.netPay + summary.plannedPay)}`
+          : 'Based on logged OT & active deductions';
       }
-      grid.innerHTML = html;
-      showCalDayDetail(selectedCalDate);
-    }
 
-    function selectCalDay(dateStr) {
-      selectedCalDate = dateStr;
-      renderCalendar();
-    }
-
-    function showCalDayDetail(dateStr) {
-      document.getElementById("cal-selected-date").textContent = dateStr;
-      const ots = state.otRecords.filter(r => r.date === dateStr);
-      const exps = state.expenses.filter(e => e.date === dateStr);
-      const hourly = getHourlyRate();
-
-      if (ots.length === 0 && exps.length === 0) {
-        document.getElementById("cal-day-records").innerHTML = "No OT or Expense recorded on this day.";
-        return;
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      let out = "";
-      ots.forEach(r => {
-        const pay = (Number(r.hours) * hourly * Number(r.rate)).toFixed(2);
-        out += `<div style="color:var(--success);margin-bottom:4px;">• OT: ${r.hours}h × ${r.rate}x (+RM ${pay})</div>`;
-      });
-      exps.forEach(e => {
-        out += `<div style="color:var(--danger);margin-bottom:4px;">• [${e.tag || "Others"}] ${e.name} (-RM ${Number(e.amount).toFixed(2)})</div>`;
-      });
-      document.getElementById("cal-day-records").innerHTML = out;
-    }
+      function openDayModal(dateStr) {
+        const defaultDate = dateStr || `${getMonthKey(currentYear, currentMonth)}-12`;
+        const existing = state.entries[defaultDate];
 
-    // Live Clock
-    function updateClock() {
-      const now = new Date();
-      const str = now.toLocaleDateString("en-MY", { day: "2-digit", month: "short", year: "numeric" }) +
-                  " • " +
-                  now.toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit" });
-      document.getElementById("dash-datetime").textContent = str;
-    }
+        document.getElementById('entryDate').value = defaultDate;
+        document.getElementById('entryType').value = existing ? existing.type : 'work';
+        document.getElementById('entryOtHours').value = existing ? existing.otHours : 2;
+        document.getElementById('entryOtRate').value = existing ? String(existing.otRate) : '1.5';
+        document.getElementById('entryNote').value = existing ? (existing.note || '') : '';
+        document.getElementById('dayModalTitle').textContent = existing ? 'Edit Day Entry' : 'Log OT / Leave';
+        document.getElementById('btnDeleteDayEntry').classList.toggle('hidden', !existing);
+        document.getElementById('dayFormError').classList.add('hidden');
 
-    // Init
-    const today = new Date().toISOString().slice(0, 10);
-    document.getElementById("ot-date").value = today;
-    document.getElementById("exp-date").value = today;
-    updateClock();
-    setInterval(updateClock, 10000);
-    renderAll();
+        syncDayModalFields();
+
+        const modal = document.getElementById('dayModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setBodyScrollLock(true);
+      }
+
+      function closeDayModal() {
+        const modal = document.getElementById('dayModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        setBodyScrollLock(false);
+      }
+
+      function syncDayModalFields() {
+        const type = document.getElementById('entryType').value;
+        const hideOt = ['annual_leave', 'medical_leave', 'unpaid_leave', 'rest_day'].includes(type);
+        document.getElementById('otFieldsGroup').classList.toggle('hidden', hideOt);
+        document.getElementById('entryPayPreview').classList.toggle('hidden', hideOt);
+
+        if (!hideOt) {
+          const hrs = Math.max(0, Number(document.getElementById('entryOtHours').value) || 0);
+          const rate = Number(document.getElementById('entryOtRate').value) || 1.5;
+          const { hrp } = getRates();
+          document.getElementById('entryPayPreviewVal').textContent = fmtRM(hrs * hrp * rate);
+        }
+      }
+
+      function switchMonth(delta) {
+        currentMonth += delta;
+        if (currentMonth < 0) {
+          currentMonth = 11;
+          currentYear--;
+        } else if (currentMonth > 11) {
+          currentMonth = 0;
+          currentYear++;
+        }
+
+        const loader = document.getElementById('loadingOverlay');
+        const activePanel = document.getElementById(`tab-${activeTab}`);
+        activePanel.classList.add('hidden');
+        loader.classList.remove('hidden');
+
+        setTimeout(() => {
+          loader.classList.add('hidden');
+          activePanel.classList.remove('hidden');
+          renderAll();
+        }, 160);
+      }
+
+      document.getElementById('btnPrevMonth').addEventListener('click', () => switchMonth(-1));
+      document.getElementById('btnNextMonth').addEventListener('click', () => switchMonth(1));
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('.nav-tab').forEach((t) => {
+            const isActive = t.dataset.tab === activeTab;
+            t.className = `nav-tab flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              isActive
+                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400'
+                : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+            }`;
+          });
+          document.querySelectorAll('.tab-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== `tab-${activeTab}`);
+          });
+          if (activeTab === 'overview') renderChart();
+        });
+      });
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('btnOpenLogModal').addEventListener('click', () => openDayModal());
+      document.getElementById('btnOverviewQuickAdd').addEventListener('click', () => openDayModal());
+      document.getElementById('btnEmptyAdd').addEventListener('click', () => openDayModal());
+      document.getElementById('btnCloseDayModal').addEventListener('click', closeDayModal);
+      document.getElementById('btnCancelDayModal').addEventListener('click', closeDayModal);
+
+      document.getElementById('entryType').addEventListener('change', (e) => {
+        if (e.target.value === 'public_holiday') {
+          document.getElementById('entryOtRate').value = '3.0';
+        }
+        syncDayModalFields();
+      });
+      document.getElementById('entryOtHours').addEventListener('input', syncDayModalFields);
+      document.getElementById('entryOtRate').addEventListener('change', syncDayModalFields);
+
+      document.getElementById('formDayEntry').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('dayFormError');
+        const dateVal = document.getElementById('entryDate').value;
+        const typeVal = document.getElementById('entryType').value;
+        const isOffDay = ['annual_leave', 'medical_leave', 'unpaid_leave', 'rest_day'].includes(typeVal);
+        const otHoursVal = isOffDay ? 0 : Number(document.getElementById('entryOtHours').value);
+        const otRateVal = Number(document.getElementById('entryOtRate').value) || 1.5;
+        const noteVal = document.getElementById('entryNote').value.trim();
+
+        if (!dateVal) {
+          errEl.textContent = 'Please choose a valid date.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (!isOffDay && (!Number.isFinite(otHoursVal) || otHoursVal < 0 || otHoursVal > 12)) {
+          errEl.textContent = 'OT hours must be between 0 and 12 hours per day.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if ((typeVal === 'work' || typeVal === 'planned_ot') && otHoursVal === 0) {
+          errEl.textContent = 'Please enter OT hours greater than 0, or choose a Leave/Rest status.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        state.entries[dateVal] = { type: typeVal, otHours: otHoursVal, otRate: otRateVal, note: noteVal };
+
+        const [y, m] = dateVal.split('-').map(Number);
+        if (y && m) {
+          currentYear = y;
+          currentMonth = m - 1;
+        }
+
+        saveState();
+        closeDayModal();
+        renderAll();
+        showToast('Entry saved');
+      });
+
+      document.getElementById('btnDeleteDayEntry').addEventListener('click', () => {
+        const dateVal = document.getElementById('entryDate').value;
+        if (!dateVal || !state.entries[dateVal]) return;
+        delete state.entries[dateVal];
+        saveState();
+        closeDayModal();
+        renderAll();
+        showToast('Entry deleted');
+      });
+
+      document.getElementById('activityLogList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-edit-date]');
+        if (btn) openDayModal(btn.dataset.editDate);
+      });
+
+      document.getElementById('calendarGrid').addEventListener('click', (e) => {
+        const cell = e.target.closest('[data-cal-date]');
+        if (cell) openDayModal(cell.dataset.calDate);
+      });
+
+      document.querySelectorAll('.cal-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          calendarFilter = btn.dataset.calFilter;
+          document.querySelectorAll('.cal-filter-btn').forEach((b) => {
+            const active = b.dataset.calFilter === calendarFilter;
+            b.className = active
+              ? 'cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium bg-indigo-600 text-white transition-colors'
+              : 'cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+          });
+          renderCalendar(getMonthKey(currentYear, currentMonth));
+        });
+      });
+
+      document.getElementById('inputBasicSalary').addEventListener('input', (e) => {
+        state.settings.basicSalary = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('inputDailyHours').addEventListener('input', (e) => {
+        state.settings.normalDailyHours = Math.min(12, Math.max(1, Number(e.target.value) || 8));
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btnModeAuto').addEventListener('click', () => {
+        state.settings.deductionMode = 'auto';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btnModeManual').addEventListener('click', () => {
+        state.settings.deductionMode = 'manual';
+        saveState();
+        renderAll();
+      });
+
+      ['chkAutoEpf', 'chkAutoSocso', 'chkAutoEis'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          const key = id === 'chkAutoEpf' ? 'epf' : id === 'chkAutoSocso' ? 'socso' : 'eis';
+          state.settings.autoFlags[key] = e.target.checked;
+          saveState();
+          renderAll();
+        });
+      });
+
+      ['inputManualEpf', 'inputManualSocso', 'inputManualEis'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const key = id === 'inputManualEpf' ? 'epf' : id === 'inputManualSocso' ? 'socso' : 'eis';
+          state.settings.manualStatutory[key] = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('formAdjustment').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('adjError');
+        const label = document.getElementById('adjLabel').value.trim();
+        const amount = Number(document.getElementById('adjAmount').value);
+        const type = document.getElementById('adjType').value;
+
+        if (!label || !Number.isFinite(amount) || amount <= 0) {
+          errEl.textContent = 'Enter a valid item name and amount greater than 0.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+
+        const monthKey = getMonthKey(currentYear, currentMonth);
+        if (!state.adjustments[monthKey]) state.adjustments[monthKey] = [];
+        state.adjustments[monthKey].push({ id: 'adj_' + Date.now(), label, type, amount });
+
+        document.getElementById('adjLabel').value = '';
+        document.getElementById('adjAmount').value = '';
+        saveState();
+        renderAll();
+        showToast('Adjustment added');
+      });
+
+      document.getElementById('customAdjList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-adj]');
+        if (!btn) return;
+        const monthKey = getMonthKey(currentYear, currentMonth);
+        state.adjustments[monthKey] = (state.adjustments[monthKey] || []).filter(a => a.id !== btn.dataset.delAdj);
+        saveState();
+        renderAll();
+        showToast('Item removed');
+      });
+
+      function openDataModal() {
+        const m = document.getElementById('dataModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        setBodyScrollLock(true);
+      }
+
+      function closeDataModal() {
+        const m = document.getElementById('dataModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        setBodyScrollLock(false);
+      }
+
+      document.getElementById('btnDataModal').addEventListener('click', openDataModal);
+      document.getElementById('btnCloseDataModal').addEventListener('click', closeDataModal);
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `otflow-backup-${getMonthKey(currentYear, currentMonth)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (!imported.settings || !imported.entries) throw new Error('Invalid format');
+            state = imported;
+            saveState();
+            applyTheme();
+            renderAll();
+            closeDataModal();
+            showToast('Backup imported successfully');
+          } catch (err) {
+            showToast('Invalid JSON backup file', true);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btnLoadSample').addEventListener('click', () => {
+        openConfirm(
+          'Restore Sample Data?',
+          'This will replace your current data with December 2026 sample OT entries and salary settings.',
+          () => {
+            const prevTheme = state.settings.theme;
+            state = getSampleData();
+            state.settings.theme = prevTheme;
+            currentYear = 2026;
+            currentMonth = 11;
+            saveState();
+            closeDataModal();
+            renderAll();
+            showToast('Sample data restored');
+          }
+        );
+      });
+
+      document.getElementById('btnClearMonth').addEventListener('click', () => {
+        const monthKey = getMonthKey(currentYear, currentMonth);
+        openConfirm(
+          `Clear ${MONTH_NAMES[currentMonth]} ${currentYear}?`,
+          'All OT logs, planned shifts, leave entries, and custom adjustments for this month will be removed.',
+          () => {
+            Object.keys(state.entries).forEach((k) => {
+              if (k.startsWith(monthKey + '-')) delete state.entries[k];
+            });
+            delete state.adjustments[monthKey];
+            saveState();
+            closeDataModal();
+            renderAll();
+            showToast('Month cleared');
+          }
+        );
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      ['dayModal', 'dataModal', 'confirmModal'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) {
+            if (id === 'dayModal') closeDayModal();
+            if (id === 'dataModal') closeDataModal();
+            if (id === 'confirmModal') closeConfirm();
+          }
+        });
+      });
+
+      applyTheme();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
