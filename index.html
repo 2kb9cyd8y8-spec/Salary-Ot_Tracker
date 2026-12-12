@@ -71,13 +71,16 @@
         </div>
       </div>
 
-      <!-- Month Switcher -->
+      <!-- Pay Cycle / Month Switcher -->
       <div class="flex items-center bg-slate-100 dark:bg-slate-800/90 rounded-xl p-1 border border-slate-200/60 dark:border-slate-700/60">
-        <button id="btnPrevMonth" type="button" aria-label="Previous month" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+        <button id="btnPrevMonth" type="button" aria-label="Previous cycle" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
           <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
-        <span id="currentMonthLabel" class="px-2.5 sm:px-3.5 text-xs sm:text-sm font-semibold min-w-[110px] sm:min-w-[132px] text-center select-none">December 2026</span>
-        <button id="btnNextMonth" type="button" aria-label="Next month" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+        <div class="px-2 sm:px-3 min-w-[126px] sm:min-w-[162px] text-center select-none leading-tight">
+          <div id="currentMonthLabel" class="text-xs sm:text-sm font-semibold">December 2026</div>
+          <div id="currentCycleRangeLabel" class="text-[10px] text-slate-500 dark:text-slate-400 font-medium">16 Nov – 15 Dec</div>
+        </div>
+        <button id="btnNextMonth" type="button" aria-label="Next cycle" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
       </div>
@@ -190,7 +193,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Daily Overtime Hours</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Logged OT hours by multiplier rate</p>
+            <p id="chartRangeSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Logged OT hours in current pay cycle</p>
           </div>
           <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>1.5× Normal</span>
@@ -207,7 +210,7 @@
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Monthly Activity Log</h2>
+            <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Cycle Activity Log</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Logged OT, planned shifts, and leave records</p>
           </div>
           <button id="btnOverviewQuickAdd" type="button" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
@@ -222,7 +225,7 @@
           <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
             <i data-lucide="calendar-plus" class="w-6 h-6"></i>
           </div>
-          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">No entries for this month</h3>
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">No entries for this cycle</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">Start tracking your daily overtime, plan upcoming OT days, or mark your leave.</p>
           <button id="btnEmptyAdd" type="button" class="mt-4 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-4 py-2 rounded-xl transition-colors">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log First Entry
@@ -236,7 +239,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-semibold text-slate-900 dark:text-white">OT &amp; Leave Planner</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Tap any date to log OT, plan future OT, or update leave status</p>
+          <p id="calendarCycleSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Showing active pay cycle · Tap any date to edit</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs">
           <button data-cal-filter="all" type="button" class="cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium bg-indigo-600 text-white transition-colors">All</button>
@@ -274,10 +277,10 @@
 
         <!-- Left Column -->
         <div class="lg:col-span-5 space-y-5">
-          <!-- Base Salary & OT Rates -->
+          <!-- Base Salary & Pay Cycle Config -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Base Salary &amp; OT Rates</h2>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Base Salary &amp; OT Cycle</h2>
               <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">EA 1955</span>
             </div>
 
@@ -289,6 +292,24 @@
               <div>
                 <label for="inputDailyHours" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Normal Hours / Day</label>
                 <input id="inputDailyHours" type="number" min="1" max="12" step="0.5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <!-- Pay Cycle Cut-off Setting -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-slate-600 dark:text-slate-400">OT Pay Cycle</span>
+                <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
+                  <button id="btnCycleCutoff" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400">Cut-off Day</button>
+                  <button id="btnCycleCalendar" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors text-slate-500 dark:text-slate-400">1st – End</button>
+                </div>
+              </div>
+              <div id="cutoffDayPanel" class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                <div class="text-xs">
+                  <span class="font-medium text-slate-800 dark:text-slate-200 block">Close book on day</span>
+                  <span id="cutoffHintText" class="text-[11px] text-slate-500 dark:text-slate-400">16th prev month → 15th this month</span>
+                </div>
+                <input id="inputCutoffDay" type="number" min="1" max="28" step="1" class="w-16 px-2.5 py-1.5 text-center text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
               </div>
             </div>
 
@@ -314,7 +335,6 @@
               </div>
             </div>
 
-            <!-- Auto Mode -->
             <div id="statutoryAutoPanel" class="space-y-2.5 text-sm">
               <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
                 <div>
@@ -350,7 +370,6 @@
               </label>
             </div>
 
-            <!-- Manual Mode -->
             <div id="statutoryManualPanel" class="hidden space-y-3">
               <div class="grid grid-cols-3 gap-2.5">
                 <div>
@@ -370,21 +389,28 @@
             </div>
           </div>
 
-          <!-- Custom Additions / Deductions -->
+          <!-- Custom Additions / Deductions (Permanent vs Temporary) -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
-            <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Custom Add / Deduct</h2>
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Custom Add / Deduct</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Permanent items auto-apply to every cycle</p>
+            </div>
             <form id="formAdjustment" class="space-y-2.5" novalidate>
               <div class="grid grid-cols-12 gap-2">
                 <input id="adjLabel" type="text" placeholder="e.g. Shift Allowance, PCB Tax" class="col-span-7 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
                 <input id="adjAmount" type="number" min="0.01" step="0.01" placeholder="RM" class="col-span-5 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
               </div>
-              <div class="flex items-center gap-2">
-                <select id="adjType" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
-                  <option value="add">+ Addition (Allowance / Bonus)</option>
-                  <option value="deduct">- Deduction (Tax / Zakat / Loan)</option>
+              <div class="grid grid-cols-12 gap-2">
+                <select id="adjType" class="col-span-6 px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                  <option value="add">+ Addition</option>
+                  <option value="deduct">- Deduction</option>
                 </select>
-                <button type="submit" class="px-4 py-2 text-xs font-medium rounded-xl bg-slate-900 dark:bg-indigo-600 text-white hover:opacity-90 transition-opacity">Add</button>
+                <select id="adjFreq" class="col-span-6 px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                  <option value="permanent">Permanent (Every Cycle)</option>
+                  <option value="temporary">Temporary (This Cycle)</option>
+                </select>
               </div>
+              <button type="submit" class="w-full py-2 text-xs font-medium rounded-xl bg-slate-900 dark:bg-indigo-600 text-white hover:opacity-90 transition-opacity">Add Item</button>
               <p id="adjError" class="hidden text-xs text-rose-500"></p>
             </form>
 
@@ -397,7 +423,7 @@
           <div class="p-5 sm:p-6 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
             <div>
               <h2 class="text-base font-bold text-slate-900 dark:text-white">Monthly Payslip Summary</h2>
-              <p id="payslipMonthSubtitle" class="text-xs text-slate-500 dark:text-slate-400">December 2026</p>
+              <p id="payslipMonthSubtitle" class="text-xs text-slate-500 dark:text-slate-400">December 2026 (16 Nov – 15 Dec)</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">MYR (RM)</span>
           </div>
@@ -517,7 +543,7 @@
         </button>
       </div>
       <div class="p-5 space-y-3 text-sm">
-        <p class="text-xs text-slate-500 dark:text-slate-400">Your OT logs and salary settings are saved automatically in this browser.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Your OT logs, pay cycle, and permanent items are saved automatically in this browser.</p>
 
         <button id="btnExportJson" type="button" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-xs font-medium">
           <span class="flex items-center gap-2"><i data-lucide="download" class="w-4 h-4 text-indigo-500"></i> Export Backup (JSON)</span>
@@ -532,10 +558,10 @@
 
         <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
           <button id="btnLoadSample" type="button" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-medium transition-colors text-left flex items-center gap-2">
-            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Restore Sample Data (Dec 2026)
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Restore Sample Data (Dec 2026 Cycle)
           </button>
           <button id="btnClearMonth" type="button" class="w-full px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium transition-colors text-left flex items-center gap-2">
-            <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Current Month Entries
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Current Cycle Entries
           </button>
         </div>
       </div>
@@ -564,10 +590,14 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'otflow_tracker_v1';
+      const STORAGE_KEY = 'otflow_tracker_v2';
       const MONTH_NAMES = [
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const MONTH_SHORT = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
       ];
 
       function getSampleData() {
@@ -575,28 +605,36 @@
           settings: {
             basicSalary: 3200,
             normalDailyHours: 8,
+            cycleMode: 'cutoff', // 'cutoff' (16th prev -> 15th curr) | 'calendar' (1st -> end)
+            cutoffDay: 15,
             deductionMode: 'auto',
             autoFlags: { epf: true, socso: true, eis: true },
             manualStatutory: { epf: 352, socso: 15.75, eis: 6.30 },
             theme: 'light'
           },
           entries: {
+            '2026-11-18': { type: 'work', otHours: 2.0, otRate: 1.5, note: 'Mid-month line changeover' },
+            '2026-11-21': { type: 'work', otHours: 4.0, otRate: 2.0, note: 'Saturday rest day OT' },
+            '2026-11-26': { type: 'work', otHours: 2.5, otRate: 1.5, note: 'Urgent batch inspection' },
             '2026-12-01': { type: 'work', otHours: 2.0, otRate: 1.5, note: 'Production line setup' },
             '2026-12-03': { type: 'work', otHours: 3.0, otRate: 1.5, note: 'Urgent delivery batch' },
             '2026-12-05': { type: 'work', otHours: 4.0, otRate: 2.0, note: 'Saturday rest day OT' },
             '2026-12-08': { type: 'work', otHours: 2.5, otRate: 1.5, note: 'Quality audit prep' },
             '2026-12-10': { type: 'work', otHours: 3.0, otRate: 1.5, note: 'End-of-week backlog' },
             '2026-12-12': { type: 'work', otHours: 4.0, otRate: 2.0, note: 'Weekend line support' },
-            '2026-12-14': { type: 'annual_leave', otHours: 0, otRate: 1.5, note: 'Personal errand' },
-            '2026-12-17': { type: 'planned_ot', otHours: 2.0, otRate: 1.5, note: 'Planned stock check' },
-            '2026-12-19': { type: 'planned_ot', otHours: 4.0, otRate: 2.0, note: 'Planned Saturday OT' },
+            '2026-12-14': { type: 'planned_ot', otHours: 2.5, otRate: 1.5, note: 'Planned pre-closing OT' },
+            '2026-12-15': { type: 'annual_leave', otHours: 0, otRate: 1.5, note: 'Personal errand' },
+            '2026-12-19': { type: 'planned_ot', otHours: 4.0, otRate: 2.0, note: 'Next cycle Saturday OT' },
             '2026-12-25': { type: 'public_holiday', otHours: 0, otRate: 3.0, note: 'Christmas Day' }
           },
+          permanentAdjustments: [
+            { id: 'perm_1', label: 'Transport Allowance', type: 'add', amount: 150 },
+            { id: 'perm_2', label: 'Meal Allowance', type: 'add', amount: 80 },
+            { id: 'perm_3', label: 'Zakat', type: 'deduct', amount: 50 }
+          ],
           adjustments: {
             '2026-12': [
-              { id: 'adj_1', label: 'Transport Allowance', type: 'add', amount: 150 },
-              { id: 'adj_2', label: 'Meal Allowance', type: 'add', amount: 80 },
-              { id: 'adj_3', label: 'Zakat', type: 'deduct', amount: 50 }
+              { id: 'temp_1', label: 'Attendance Bonus', type: 'add', amount: 100 }
             ]
           }
         };
@@ -604,19 +642,33 @@
 
       let state = loadState();
       let currentYear = 2026;
-      let currentMonth = 11;
+      let currentMonth = 11; // 0-indexed: 11 = December 2026 cycle (16 Nov - 15 Dec)
       let activeTab = 'overview';
       let calendarFilter = 'all';
       let chartInstance = null;
       let pendingConfirmAction = null;
       let toastTimer = null;
 
+      function normalizeState(parsed) {
+        const defaults = getSampleData();
+        const s = parsed || defaults;
+        s.settings = Object.assign({}, defaults.settings, s.settings || {});
+        if (!s.settings.autoFlags) s.settings.autoFlags = { epf: true, socso: true, eis: true };
+        if (!s.settings.manualStatutory) s.settings.manualStatutory = { epf: 352, socso: 15.75, eis: 6.30 };
+        if (!s.entries) s.entries = {};
+        if (!Array.isArray(s.permanentAdjustments)) s.permanentAdjustments = [];
+        if (!s.adjustments) s.adjustments = {};
+        return s;
+      }
+
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('otflow_tracker_v1');
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.settings && parsed.entries) return parsed;
+            if (parsed && parsed.settings && parsed.entries) {
+              return normalizeState(parsed);
+            }
           }
         } catch (e) {}
         return getSampleData();
@@ -634,12 +686,70 @@
         return 'RM ' + num.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
 
-      function getMonthKey(year, monthIdx) {
-        return `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
-      }
-
       function pad2(n) {
         return String(n).padStart(2, '0');
+      }
+
+      function toDateStr(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+
+      function getCycleKey(year, monthIdx) {
+        return `${year}-${pad2(monthIdx + 1)}`;
+      }
+
+      // Compute exact start & end Date objects for the active cycle
+      function getCycleRange(year, monthIdx) {
+        const mode = state.settings.cycleMode || 'cutoff';
+        const cutoff = Math.min(28, Math.max(1, Number(state.settings.cutoffDay) || 15));
+
+        if (mode === 'calendar') {
+          const start = new Date(year, monthIdx, 1);
+          const end = new Date(year, monthIdx + 1, 0);
+          return {
+            start,
+            end,
+            startStr: toDateStr(start),
+            endStr: toDateStr(end),
+            rangeText: `1 ${MONTH_SHORT[monthIdx]} – ${end.getDate()} ${MONTH_SHORT[monthIdx]}`
+          };
+        }
+
+        // Cut-off mode: closes on `cutoff` of (year, monthIdx), opens on `cutoff + 1` of previous month
+        const start = new Date(year, monthIdx - 1, cutoff + 1);
+        const end = new Date(year, monthIdx, cutoff);
+        return {
+          start,
+          end,
+          startStr: toDateStr(start),
+          endStr: toDateStr(end),
+          rangeText: `${start.getDate()} ${MONTH_SHORT[start.getMonth()]} – ${end.getDate()} ${MONTH_SHORT[end.getMonth()]}`
+        };
+      }
+
+      // Find which cycle (year, monthIdx) a given YYYY-MM-DD date belongs to
+      function getCycleForDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        if (!y || !m || !d) return { year: currentYear, month: currentMonth };
+        const mode = state.settings.cycleMode || 'cutoff';
+        const cutoff = Math.min(28, Math.max(1, Number(state.settings.cutoffDay) || 15));
+
+        if (mode === 'calendar' || d <= cutoff) {
+          return { year: y, month: m - 1 };
+        }
+        // Day is after cutoff (e.g., 16th–31st) -> belongs to next month's pay cycle
+        const next = new Date(y, m, 1);
+        return { year: next.getFullYear(), month: next.getMonth() };
+      }
+
+      function getCycleDatesArray(range) {
+        const dates = [];
+        const cur = new Date(range.start.getTime());
+        while (cur <= range.end) {
+          dates.push(new Date(cur.getTime()));
+          cur.setDate(cur.getDate() + 1);
+        }
+        return dates;
       }
 
       function getRates() {
@@ -676,10 +786,10 @@
         return { epf, socso, eis };
       }
 
-      function getMonthEntries(monthKey) {
+      function getCycleEntries(range) {
         const list = [];
         Object.keys(state.entries).forEach((dateStr) => {
-          if (dateStr.startsWith(monthKey + '-')) {
+          if (dateStr >= range.startStr && dateStr <= range.endStr) {
             list.push({ date: dateStr, ...state.entries[dateStr] });
           }
         });
@@ -687,10 +797,13 @@
         return list;
       }
 
-      function calculateMonthSummary(monthKey) {
+      function calculateCycleSummary(cycleKey, range) {
         const { basic, orp, hrp } = getRates();
-        const entries = getMonthEntries(monthKey);
-        const adjustments = state.adjustments[monthKey] || [];
+        const entries = getCycleEntries(range);
+
+        const permAdjs = (state.permanentAdjustments || []).map(a => ({ ...a, scope: 'permanent' }));
+        const tempAdjs = (state.adjustments[cycleKey] || []).map(a => ({ ...a, scope: 'temporary' }));
+        const allAdjustments = [...permAdjs, ...tempAdjs];
 
         let otHours15 = 0, otHours20 = 0, otHours30 = 0;
         let plannedHours = 0, plannedPay = 0;
@@ -721,8 +834,8 @@
         const totalOtHours = otHours15 + otHours20 + otHours30;
         const totalOtPay = otPay15 + otPay20 + otPay30;
 
-        const customAdditions = adjustments.filter(a => a.type === 'add');
-        const customDeductions = adjustments.filter(a => a.type === 'deduct');
+        const customAdditions = allAdjustments.filter(a => a.type === 'add');
+        const customDeductions = allAdjustments.filter(a => a.type === 'deduct');
         const totalCustomAdd = customAdditions.reduce((s, a) => s + (Number(a.amount) || 0), 0);
         const totalCustomDeduct = customDeductions.reduce((s, a) => s + (Number(a.amount) || 0), 0);
 
@@ -746,7 +859,7 @@
         const netPay = Math.max(0, grossEarnings - totalDeductions);
 
         return {
-          basic, orp, hrp, entries,
+          basic, orp, hrp, entries, allAdjustments,
           otHours15, otHours20, otHours30, totalOtHours,
           otPay15, otPay20, otPay30, totalOtPay,
           plannedHours, plannedPay,
@@ -763,7 +876,7 @@
         document.documentElement.classList.toggle('dark', isDark);
         document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
         document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
-        if (chartInstance) renderChart();
+        if (chartInstance) renderChart(getCycleRange(currentYear, currentMonth));
       }
 
       function showToast(message, isError = false) {
@@ -811,20 +924,25 @@
       }
 
       function renderAll() {
-        const monthKey = getMonthKey(currentYear, currentMonth);
+        const cycleKey = getCycleKey(currentYear, currentMonth);
+        const range = getCycleRange(currentYear, currentMonth);
         const label = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
-        document.getElementById('currentMonthLabel').textContent = label;
-        document.getElementById('payslipMonthSubtitle').textContent = label;
 
-        const summary = calculateMonthSummary(monthKey);
-        renderOverview(summary);
-        renderCalendar(monthKey);
+        document.getElementById('currentMonthLabel').textContent = label;
+        document.getElementById('currentCycleRangeLabel').textContent = range.rangeText;
+        document.getElementById('payslipMonthSubtitle').textContent = `${label} (${range.rangeText})`;
+        document.getElementById('chartRangeSubtitle').textContent = `Logged OT hours (${range.rangeText})`;
+        document.getElementById('calendarCycleSubtitle').textContent = `Pay cycle: ${range.rangeText} · Tap any date to log OT or leave`;
+
+        const summary = calculateCycleSummary(cycleKey, range);
+        renderOverview(summary, range);
+        renderCalendar(range);
         renderSalary(summary);
 
         if (window.lucide) lucide.createIcons();
       }
 
-      function renderOverview(summary) {
+      function renderOverview(summary, range) {
         document.getElementById('kpiNetPay').textContent = fmtRM(summary.netPay);
         document.getElementById('kpiNetSub').textContent = `Deductions: ${fmtRM(summary.totalDeductions)}`;
         document.getElementById('kpiOtPay').textContent = fmtRM(summary.totalOtPay);
@@ -842,7 +960,7 @@
         document.getElementById('kpiLeaveDays').textContent = `${totalOff} ${totalOff === 1 ? 'day' : 'days'}`;
         document.getElementById('kpiLeaveSub').textContent = `${summary.alCount} AL · ${summary.mcCount} MC · ${summary.phCount} PH`;
 
-        renderChart(summary);
+        renderChart(range);
 
         const listEl = document.getElementById('activityLogList');
         const emptyEl = document.getElementById('activityEmptyState');
@@ -896,18 +1014,22 @@
         });
       }
 
-      function renderChart(summaryArg) {
-        const monthKey = getMonthKey(currentYear, currentMonth);
-        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      function renderChart(rangeArg) {
+        const range = rangeArg || getCycleRange(currentYear, currentMonth);
+        const dates = getCycleDatesArray(range);
 
         const labels = [];
+        const fullDates = [];
         const data15 = [];
         const data20 = [];
         const data30 = [];
 
-        for (let d = 1; d <= daysInMonth; d++) {
-          labels.push(String(d));
-          const dateStr = `${monthKey}-${pad2(d)}`;
+        dates.forEach((d, idx) => {
+          const dayNum = d.getDate();
+          labels.push(idx === 0 || dayNum === 1 ? `${dayNum} ${MONTH_SHORT[d.getMonth()]}` : String(dayNum));
+          fullDates.push(`${dayNum} ${MONTH_SHORT[d.getMonth()]} ${d.getFullYear()}`);
+
+          const dateStr = toDateStr(d);
           const e = state.entries[dateStr];
           if (e && e.type !== 'planned_ot' && Number(e.otHours) > 0) {
             const hrs = Number(e.otHours);
@@ -920,7 +1042,7 @@
             data20.push(0);
             data30.push(0);
           }
-        }
+        });
 
         const isDark = state.settings.theme === 'dark';
         const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
@@ -942,7 +1064,7 @@
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-              x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+              x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 10 }, maxRotation: 0 } },
               y: { stacked: true, beginAtZero: true, suggestedMax: 6, grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, stepSize: 2 } }
             },
             plugins: {
@@ -952,7 +1074,7 @@
                 padding: 10,
                 cornerRadius: 8,
                 callbacks: {
-                  title: (items) => `${MONTH_NAMES[currentMonth]} ${items[0].label}, ${currentYear}`,
+                  title: (items) => fullDates[items[0].dataIndex] || '',
                   label: (ctx) => ctx.raw > 0 ? `${ctx.dataset.label}: ${ctx.raw}h` : null
                 }
               }
@@ -961,25 +1083,27 @@
         });
       }
 
-      function renderCalendar(monthKey) {
+      function renderCalendar(range) {
         const grid = document.getElementById('calendarGrid');
         grid.innerHTML = '';
 
-        const firstDay = new Date(currentYear, currentMonth, 1);
-        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-        const startOffset = (firstDay.getDay() + 6) % 7;
+        const dates = getCycleDatesArray(range);
+        if (dates.length === 0) return;
 
+        // Align first cycle date to Monday=0..Sunday=6
+        const startOffset = (dates[0].getDay() + 6) % 7;
         for (let i = 0; i < startOffset; i++) {
           const blank = document.createElement('div');
           blank.className = 'min-h-[76px] sm:min-h-[96px] bg-slate-50/50 dark:bg-slate-950/30';
           grid.appendChild(blank);
         }
 
-        const now = new Date();
-        const todayStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+        const todayStr = '2026-12-12';
 
-        for (let day = 1; day <= daysInMonth; day++) {
-          const dateStr = `${monthKey}-${pad2(day)}`;
+        dates.forEach((d, idx) => {
+          const dateStr = toDateStr(d);
+          const dayNum = d.getDate();
+          const showMonthTag = idx === 0 || dayNum === 1;
           const entry = state.entries[dateStr];
           const isToday = dateStr === todayStr;
 
@@ -1016,8 +1140,9 @@
           }
 
           cell.innerHTML = `
-            <div class="flex items-center justify-between w-full">
-              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-300'}">${day}</span>
+            <div class="flex items-center justify-between w-full gap-1">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-300'}">${dayNum}</span>
+              ${showMonthTag ? `<span class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">${MONTH_SHORT[d.getMonth()]}</span>` : ''}
             </div>
             <div class="space-y-1 w-full">
               ${pillHtml}
@@ -1025,7 +1150,7 @@
             </div>
           `;
           grid.appendChild(cell);
-        }
+        });
       }
 
       function renderSalary(summary) {
@@ -1034,15 +1159,27 @@
         const hrsEl = document.getElementById('inputDailyHours');
         if (document.activeElement !== hrsEl) hrsEl.value = state.settings.normalDailyHours;
 
+        // Pay Cycle UI
+        const isCutoff = state.settings.cycleMode !== 'calendar';
+        const cutoff = Math.min(28, Math.max(1, Number(state.settings.cutoffDay) || 15));
+        const activeBtnCls = 'px-2.5 py-1 rounded-md font-medium transition-colors bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400';
+        const idleBtnCls = 'px-2.5 py-1 rounded-md font-medium transition-colors text-slate-500 dark:text-slate-400';
+
+        document.getElementById('btnCycleCutoff').className = isCutoff ? activeBtnCls : idleBtnCls;
+        document.getElementById('btnCycleCalendar').className = !isCutoff ? activeBtnCls : idleBtnCls;
+        document.getElementById('cutoffDayPanel').classList.toggle('hidden', !isCutoff);
+
+        const cutoffEl = document.getElementById('inputCutoffDay');
+        if (document.activeElement !== cutoffEl) cutoffEl.value = cutoff;
+        document.getElementById('cutoffHintText').textContent = `Day ${cutoff + 1} prev month → Day ${cutoff} this month`;
+
         document.getElementById('rateOrpDisplay').textContent = fmtRM(summary.orp);
         document.getElementById('rateHrpDisplay').textContent = `${fmtRM(summary.hrp)}/h`;
 
+        // Auto vs Manual Statutory UI
         const isAuto = state.settings.deductionMode === 'auto';
         document.getElementById('statutoryAutoPanel').classList.toggle('hidden', !isAuto);
         document.getElementById('statutoryManualPanel').classList.toggle('hidden', isAuto);
-
-        const activeBtnCls = 'px-2.5 py-1 rounded-md font-medium transition-colors bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400';
-        const idleBtnCls = 'px-2.5 py-1 rounded-md font-medium transition-colors text-slate-500 dark:text-slate-400';
         document.getElementById('btnModeAuto').className = isAuto ? activeBtnCls : idleBtnCls;
         document.getElementById('btnModeManual').className = !isAuto ? activeBtnCls : idleBtnCls;
 
@@ -1061,23 +1198,26 @@
         if (document.activeElement !== mSocso) mSocso.value = state.settings.manualStatutory.socso;
         if (document.activeElement !== mEis) mEis.value = state.settings.manualStatutory.eis;
 
+        // Custom Adjustments List (Permanent + Temporary)
         const adjContainer = document.getElementById('customAdjList');
-        const monthKey = getMonthKey(currentYear, currentMonth);
-        const adjs = state.adjustments[monthKey] || [];
         adjContainer.innerHTML = '';
 
-        if (adjs.length === 0) {
-          adjContainer.innerHTML = '<p class="text-xs text-slate-400 py-1">No custom additions or deductions this month.</p>';
+        if (summary.allAdjustments.length === 0) {
+          adjContainer.innerHTML = '<p class="text-xs text-slate-400 py-1">No custom additions or deductions in this cycle.</p>';
         } else {
-          adjs.forEach((adj) => {
+          summary.allAdjustments.forEach((adj) => {
             const isAdd = adj.type === 'add';
+            const isPerm = adj.scope === 'permanent';
             const row = document.createElement('div');
-            row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs';
+            row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs gap-2';
             row.innerHTML = `
-              <span class="font-medium text-slate-700 dark:text-slate-200 truncate pr-2">${escapeHtml(adj.label)}</span>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-medium text-slate-700 dark:text-slate-200 truncate">${escapeHtml(adj.label)}</span>
+                <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium ${isPerm ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300' : 'bg-slate-200/80 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">${isPerm ? 'Permanent' : 'Temp'}</span>
+              </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="font-semibold tabular-nums ${isAdd ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${isAdd ? '+' : '-'}${fmtRM(adj.amount)}</span>
-                <button type="button" data-del-adj="${adj.id}" aria-label="Remove item" class="text-slate-400 hover:text-rose-500 transition-colors">
+                <button type="button" data-del-adj="${adj.id}" data-del-scope="${adj.scope}" aria-label="Remove item" class="text-slate-400 hover:text-rose-500 transition-colors">
                   <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1086,6 +1226,7 @@
           });
         }
 
+        // Payslip Earnings
         const earningsEl = document.getElementById('payslipEarnings');
         let earnRows = `
           <div class="flex items-center justify-between">
@@ -1124,13 +1265,14 @@
         summary.customAdditions.forEach((a) => {
           earnRows += `
             <div class="flex items-center justify-between">
-              <span class="text-slate-600 dark:text-slate-300">${escapeHtml(a.label)}</span>
+              <span class="text-slate-600 dark:text-slate-300">${escapeHtml(a.label)} ${a.scope === 'permanent' ? '<span class="text-[10px] text-slate-400">(Permanent)</span>' : ''}</span>
               <span class="font-medium tabular-nums text-emerald-600 dark:text-emerald-400">+ ${fmtRM(a.amount)}</span>
             </div>`;
         });
         earningsEl.innerHTML = earnRows;
         document.getElementById('payslipGrossTotal').textContent = fmtRM(summary.grossEarnings);
 
+        // Payslip Deductions
         const deductEl = document.getElementById('payslipDeductions');
         let dedRows = '';
         if (summary.epfDeduct > 0) {
@@ -1164,7 +1306,7 @@
         summary.customDeductions.forEach((d) => {
           dedRows += `
             <div class="flex items-center justify-between">
-              <span class="text-slate-600 dark:text-slate-300">${escapeHtml(d.label)}</span>
+              <span class="text-slate-600 dark:text-slate-300">${escapeHtml(d.label)} ${d.scope === 'permanent' ? '<span class="text-[10px] text-slate-400">(Permanent)</span>' : ''}</span>
               <span class="font-medium tabular-nums">- ${fmtRM(d.amount)}</span>
             </div>`;
         });
@@ -1190,7 +1332,8 @@
       }
 
       function openDayModal(dateStr) {
-        const defaultDate = dateStr || `${getMonthKey(currentYear, currentMonth)}-12`;
+        const range = getCycleRange(currentYear, currentMonth);
+        const defaultDate = dateStr || range.endStr;
         const existing = state.entries[defaultDate];
 
         document.getElementById('entryDate').value = defaultDate;
@@ -1250,9 +1393,10 @@
           loader.classList.add('hidden');
           activePanel.classList.remove('hidden');
           renderAll();
-        }, 160);
+        }, 150);
       }
 
+      // Navigation & Theme Listeners
       document.getElementById('btnPrevMonth').addEventListener('click', () => switchMonth(-1));
       document.getElementById('btnNextMonth').addEventListener('click', () => switchMonth(1));
 
@@ -1270,7 +1414,7 @@
           document.querySelectorAll('.tab-panel').forEach((panel) => {
             panel.classList.toggle('hidden', panel.id !== `tab-${activeTab}`);
           });
-          if (activeTab === 'overview') renderChart();
+          if (activeTab === 'overview') renderChart(getCycleRange(currentYear, currentMonth));
         });
       });
 
@@ -1280,6 +1424,7 @@
         applyTheme();
       });
 
+      // Day Modal Triggers
       document.getElementById('btnOpenLogModal').addEventListener('click', () => openDayModal());
       document.getElementById('btnOverviewQuickAdd').addEventListener('click', () => openDayModal());
       document.getElementById('btnEmptyAdd').addEventListener('click', () => openDayModal());
@@ -1323,11 +1468,10 @@
 
         state.entries[dateVal] = { type: typeVal, otHours: otHoursVal, otRate: otRateVal, note: noteVal };
 
-        const [y, m] = dateVal.split('-').map(Number);
-        if (y && m) {
-          currentYear = y;
-          currentMonth = m - 1;
-        }
+        // Automatically navigate to the cycle containing the saved date
+        const targetCycle = getCycleForDate(dateVal);
+        currentYear = targetCycle.year;
+        currentMonth = targetCycle.month;
 
         saveState();
         closeDayModal();
@@ -1364,10 +1508,11 @@
               ? 'cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium bg-indigo-600 text-white transition-colors'
               : 'cal-filter-btn px-2.5 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
           });
-          renderCalendar(getMonthKey(currentYear, currentMonth));
+          renderCalendar(getCycleRange(currentYear, currentMonth));
         });
       });
 
+      // Salary & Pay Cycle Settings Listeners
       document.getElementById('inputBasicSalary').addEventListener('input', (e) => {
         state.settings.basicSalary = Math.max(0, Number(e.target.value) || 0);
         saveState();
@@ -1376,6 +1521,27 @@
 
       document.getElementById('inputDailyHours').addEventListener('input', (e) => {
         state.settings.normalDailyHours = Math.min(12, Math.max(1, Number(e.target.value) || 8));
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btnCycleCutoff').addEventListener('click', () => {
+        state.settings.cycleMode = 'cutoff';
+        saveState();
+        renderAll();
+        showToast('Cut-off pay cycle enabled');
+      });
+
+      document.getElementById('btnCycleCalendar').addEventListener('click', () => {
+        state.settings.cycleMode = 'calendar';
+        saveState();
+        renderAll();
+        showToast('Calendar month mode enabled');
+      });
+
+      document.getElementById('inputCutoffDay').addEventListener('input', (e) => {
+        const val = Math.min(28, Math.max(1, Math.floor(Number(e.target.value) || 15)));
+        state.settings.cutoffDay = val;
         saveState();
         renderAll();
       });
@@ -1410,12 +1576,14 @@
         });
       });
 
+      // Custom Adjustments (Permanent vs Temporary)
       document.getElementById('formAdjustment').addEventListener('submit', (e) => {
         e.preventDefault();
         const errEl = document.getElementById('adjError');
         const label = document.getElementById('adjLabel').value.trim();
         const amount = Number(document.getElementById('adjAmount').value);
         const type = document.getElementById('adjType').value;
+        const freq = document.getElementById('adjFreq').value;
 
         if (!label || !Number.isFinite(amount) || amount <= 0) {
           errEl.textContent = 'Enter a valid item name and amount greater than 0.';
@@ -1424,27 +1592,38 @@
         }
         errEl.classList.add('hidden');
 
-        const monthKey = getMonthKey(currentYear, currentMonth);
-        if (!state.adjustments[monthKey]) state.adjustments[monthKey] = [];
-        state.adjustments[monthKey].push({ id: 'adj_' + Date.now(), label, type, amount });
+        if (freq === 'permanent') {
+          state.permanentAdjustments.push({ id: 'perm_' + Date.now(), label, type, amount });
+        } else {
+          const cycleKey = getCycleKey(currentYear, currentMonth);
+          if (!state.adjustments[cycleKey]) state.adjustments[cycleKey] = [];
+          state.adjustments[cycleKey].push({ id: 'temp_' + Date.now(), label, type, amount });
+        }
 
         document.getElementById('adjLabel').value = '';
         document.getElementById('adjAmount').value = '';
         saveState();
         renderAll();
-        showToast('Adjustment added');
+        showToast(freq === 'permanent' ? 'Permanent item saved' : 'Temporary item added');
       });
 
       document.getElementById('customAdjList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-del-adj]');
         if (!btn) return;
-        const monthKey = getMonthKey(currentYear, currentMonth);
-        state.adjustments[monthKey] = (state.adjustments[monthKey] || []).filter(a => a.id !== btn.dataset.delAdj);
+        const id = btn.dataset.delAdj;
+        const scope = btn.dataset.delScope;
+        if (scope === 'permanent') {
+          state.permanentAdjustments = state.permanentAdjustments.filter(a => a.id !== id);
+        } else {
+          const cycleKey = getCycleKey(currentYear, currentMonth);
+          state.adjustments[cycleKey] = (state.adjustments[cycleKey] || []).filter(a => a.id !== id);
+        }
         saveState();
         renderAll();
         showToast('Item removed');
       });
 
+      // Data & Backup Modal
       function openDataModal() {
         const m = document.getElementById('dataModal');
         m.classList.remove('hidden');
@@ -1467,7 +1646,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `otflow-backup-${getMonthKey(currentYear, currentMonth)}.json`;
+        a.download = `otflow-backup-${getCycleKey(currentYear, currentMonth)}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1483,7 +1662,7 @@
           try {
             const imported = JSON.parse(reader.result);
             if (!imported.settings || !imported.entries) throw new Error('Invalid format');
-            state = imported;
+            state = normalizeState(imported);
             saveState();
             applyTheme();
             renderAll();
@@ -1500,7 +1679,7 @@
       document.getElementById('btnLoadSample').addEventListener('click', () => {
         openConfirm(
           'Restore Sample Data?',
-          'This will replace your current data with December 2026 sample OT entries and salary settings.',
+          'This will replace your current data with December 2026 cycle sample data (16 Nov – 15 Dec).',
           () => {
             const prevTheme = state.settings.theme;
             state = getSampleData();
@@ -1516,19 +1695,20 @@
       });
 
       document.getElementById('btnClearMonth').addEventListener('click', () => {
-        const monthKey = getMonthKey(currentYear, currentMonth);
+        const cycleKey = getCycleKey(currentYear, currentMonth);
+        const range = getCycleRange(currentYear, currentMonth);
         openConfirm(
-          `Clear ${MONTH_NAMES[currentMonth]} ${currentYear}?`,
-          'All OT logs, planned shifts, leave entries, and custom adjustments for this month will be removed.',
+          `Clear ${MONTH_NAMES[currentMonth]} ${currentYear} Cycle?`,
+          `All OT logs, planned shifts, leave entries, and temporary adjustments between ${range.rangeText} will be removed. Permanent items stay.`,
           () => {
             Object.keys(state.entries).forEach((k) => {
-              if (k.startsWith(monthKey + '-')) delete state.entries[k];
+              if (k >= range.startStr && k <= range.endStr) delete state.entries[k];
             });
-            delete state.adjustments[monthKey];
+            delete state.adjustments[cycleKey];
             saveState();
             closeDataModal();
             renderAll();
-            showToast('Month cleared');
+            showToast('Cycle cleared');
           }
         );
       });
