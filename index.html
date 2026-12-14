@@ -2,7 +2,9 @@
 <html lang="en" class="antialiased">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>OTFlow — Monthly OT, Salary &amp; Expenses</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -20,6 +22,19 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media screen and (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -529,7 +544,7 @@
           <i data-lucide="calendar-days" class="w-4 h-4"></i>
           <span>Calendar</span>
         </button>
-        <button data-tab="salary" type="button" class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-medium transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+        <button data-tab="salary" type="button" class="nav-tab flex-1 flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-medium transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex">
           <i data-lucide="wallet" class="w-4 h-4"></i>
           <span>Salary</span>
         </button>
@@ -729,6 +744,16 @@
 
   <script>
     (function () {
+      // Prevent iOS Safari pinch-to-zoom gestures
+      document.addEventListener('gesturestart', function (e) {
+        e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
       const STORAGE_KEY = 'otflow_tracker_v3';
       const MONTH_NAMES = [
         'January', 'February', 'March', 'April', 'May', 'June',
@@ -739,8 +764,47 @@
         'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
       ];
 
+      // Official 18 AKSB 2027 Public Holidays & Replacement Public Holidays (Observed)
+      const AKSB_HOLIDAYS_2027 = {
+        '2027-01-01': 'New Year',
+        '2027-02-08': 'RPH Thaipusam (22/1)',
+        '2027-03-08': 'RPH Chinese New Year (6/2)',
+        '2027-03-09': 'RPH Chinese New Year (7/2)',
+        '2027-03-10': 'Aidilfitri 1448H',
+        '2027-03-11': 'Aidilfitri 1448H',
+        '2027-03-12': 'RPH Nuzul Quran (24/2)',
+        '2027-05-17': 'Aidiladha 1448H',
+        '2027-05-18': 'RPH Labour Day (1/5)',
+        '2027-05-19': 'RPH Awal Muharram 1449H (6/6)',
+        '2027-05-20': 'Wesak Day',
+        '2027-06-07': "Agong's Birthday",
+        '2027-08-30': 'RPH Maulidur Rasul (15/8)',
+        '2027-08-31': 'Merdeka Day',
+        '2027-09-16': 'Hari Malaysia',
+        '2027-09-17': 'RPH Sultan Selangor Birthday (11/12)',
+        '2027-10-28': 'Deepavali',
+        '2027-10-29': 'RPH Christmas (25/12)'
+      };
+
+      function applyAksbHolidays2027(targetState) {
+        if (!targetState.entries) targetState.entries = {};
+        let changed = false;
+        Object.keys(AKSB_HOLIDAYS_2027).forEach((dateStr) => {
+          if (!targetState.entries[dateStr]) {
+            targetState.entries[dateStr] = {
+              type: 'public_holiday',
+              otHours: 0,
+              otRate: 3.0,
+              note: AKSB_HOLIDAYS_2027[dateStr]
+            };
+            changed = true;
+          }
+        });
+        return changed;
+      }
+
       function getSampleData() {
-        return {
+        const sample = {
           settings: {
             basicSalary: 3200,
             normalDailyHours: 8,
@@ -795,6 +859,8 @@
             }
           }
         };
+        applyAksbHolidays2027(sample);
+        return sample;
       }
 
       let state = loadState();
@@ -819,6 +885,7 @@
         if (!Array.isArray(s.permanentExpenses)) s.permanentExpenses = defaults.permanentExpenses;
         if (!s.expenses) s.expenses = {};
         if (!s.expensePaid) s.expensePaid = {};
+        applyAksbHolidays2027(s);
         return s;
       }
 
@@ -828,7 +895,9 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.settings && parsed.entries) {
-              return normalizeState(parsed);
+              const normalized = normalizeState(parsed);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+              return normalized;
             }
           }
         } catch (e) {}
@@ -1271,7 +1340,7 @@
           grid.appendChild(blank);
         }
 
-        const todayStr = '2026-12-12';
+        const todayStr = toDateStr(new Date());
 
         dates.forEach((d, idx) => {
           const dateStr = toDateStr(d);
